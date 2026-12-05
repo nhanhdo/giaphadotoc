@@ -55,37 +55,37 @@ export default function DashboardPage({ suggestions }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="stagger mx-auto max-w-[1400px] space-y-4 p-4 sm:space-y-5 sm:p-6">
-        <section className="grid items-center gap-4 rounded-[2rem] border border-lacquer-100 bg-[#fffaf1] p-5 shadow-[var(--shadow-soft)] sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] xl:p-10">
+      <div className="@container stagger mx-auto max-w-[1400px] space-y-4 p-4 sm:space-y-5 sm:p-6">
+        <section className="grid items-center gap-4 rounded-[2rem] border border-lacquer-100 bg-[#fffaf1] p-4 shadow-[var(--shadow-soft)] @min-[34rem]:p-6 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:gap-x-6 @min-[64rem]:p-7">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-xs font-semibold text-lacquer-800 sm:text-sm">
-              <CalendarHeart size={16} aria-hidden="true" />
+            <p className="flex items-center gap-2 text-[clamp(0.8125rem,0.75rem_+_0.18cqw,0.875rem)] leading-snug font-semibold text-lacquer-800">
+              <CalendarHeart size={16} className="shrink-0" aria-hidden="true" />
               {weekdayVN(t)}, {t.day} tháng {t.month}, {t.year}
             </p>
-            <h1 className="mt-4 font-serif text-[clamp(1.75rem,3.3vw,3.5rem)] leading-[1.1] font-bold break-words text-ink">
-              {greeting()},
-              <span className="mt-1 block text-lacquer-700">{user.displayName}</span>
+            <h1 className="mt-2.5 font-serif text-[clamp(1.375rem,1.06rem_+_1.1cqw,2.125rem)] leading-[1.24] font-bold text-ink [overflow-wrap:anywhere]">
+              {greeting()},{' '}
+              <span className="text-lacquer-700">{user.displayName}</span>
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted">Uống nước nhớ nguồn, gìn giữ gia phả cho đời sau.</p>
-            <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
-              {actions.map((a, i) => (
-                <button
-                  key={a.label}
-                  type="button"
-                  onClick={a.onClick}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold motion-safe:transition motion-safe:hover:-translate-y-0.5 sm:text-sm ${
-                    i === 0
-                      ? 'border-lacquer-700 bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800'
-                      : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-300 hover:bg-white'
-                  }`}
-                >
-                  <a.icon size={16} aria-hidden="true" className={i ? 'text-lacquer-700' : 'text-white'} />
-                  {a.label}
-                </button>
-              ))}
-            </div>
+            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted @min-[64rem]:text-[0.9375rem]">Uống nước nhớ nguồn, gìn giữ gia phả cho đời sau.</p>
           </div>
           <LunarDate lunar={l} />
+          <div className="grid grid-cols-2 gap-2 @min-[34rem]:flex @min-[34rem]:flex-wrap @min-[48rem]:col-span-2">
+            {actions.map((a, i) => (
+              <button
+                key={a.label}
+                type="button"
+                onClick={a.onClick}
+                className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-[clamp(0.8125rem,0.75rem_+_0.18cqw,0.875rem)] leading-snug font-semibold motion-safe:transition motion-safe:hover:-translate-y-0.5 @min-[34rem]:px-3 ${
+                  i === 0
+                    ? 'col-span-2 border-lacquer-700 bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800'
+                    : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-300 hover:bg-white'
+                }`}
+              >
+                <a.icon size={16} aria-hidden="true" className={`shrink-0 ${i ? 'text-lacquer-700' : 'text-white'}`} />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{a.label}</span>
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* Ngày giỗ hôm nay / sắp tới – thông tin quan trọng nhất trong ngày */}
@@ -93,7 +93,7 @@ export default function DashboardPage({ suggestions }) {
 
         {/* Thống kê */}
         {stats && (
-          <section className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <section className="stagger grid gap-3 @min-[20rem]:grid-cols-2 @min-[48rem]:gap-4 @min-[58rem]:grid-cols-4">
             <StatCard icon={Users} tone="amber" label="Người trong họ" value={stats.total} foot={`${stats.male} nam · ${stats.female} nữ · ${stats.inLaws} dâu/rể`} />
             <StatCard icon={Flower2} tone="rose" label="Còn sống / Đã khuất" value={[stats.alive, stats.dead]} foot={stats.total ? `${Math.round((stats.alive / stats.total) * 100)}% còn sống · ${stats.dead} người đã khuất` : ''} />
             <StatCard icon={Layers} tone="blue" label="Số đời" value={stats.gens} foot={`Từ đời ${index.generations[0] ?? '–'} đến đời ${index.generations.at(-1) ?? '–'}`} />
@@ -101,14 +101,14 @@ export default function DashboardPage({ suggestions }) {
           </section>
         )}
 
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <section className="grid grid-cols-1 gap-5 @min-[62rem]:grid-cols-3">
           {/* Giỗ sắp tới */}
           <Card
             icon={CalendarHeart}
             title="Ngày giỗ sắp tới"
             count={memorials?.items?.length}
             action={{ label: 'Xem tất cả', onClick: () => navigate('/memorials') }}
-            className="xl:col-span-2"
+            className="@min-[62rem]:col-span-2"
           >
             {!memorials?.items?.length && <Empty text="Không có ngày giỗ nào trong 30 ngày tới" />}
             <ul className="divide-y divide-line">
@@ -173,11 +173,11 @@ export default function DashboardPage({ suggestions }) {
 
 function LunarDate({ lunar }) {
   return (
-    <div className="flex w-fit max-w-full items-center gap-3 rounded-2xl border border-lacquer-200 bg-lacquer-50 px-4 py-3 text-lacquer-900 sm:gap-4 sm:px-5">
-      <span className="font-serif text-4xl leading-none font-semibold text-lacquer-800 sm:text-5xl">{lunar.day}</span>
-      <div className="border-l border-lacquer-200 pl-3 sm:pl-4">
-        <p className="text-xs font-semibold">Âm lịch</p>
-        <p className="mt-0.5 text-sm text-muted">Tháng {lunar.month}{lunar.leap ? ' nhuận' : ''} · {canChiYear(lunar.year)}</p>
+    <div className="flex w-fit max-w-full items-center gap-3 rounded-2xl border border-lacquer-200 bg-lacquer-50 px-3.5 py-2.5 text-lacquer-900 @min-[48rem]:px-4">
+      <span className="font-serif text-[clamp(1.625rem,1.25rem_+_0.8cqw,2.125rem)] leading-none font-semibold text-lacquer-800">{lunar.day}</span>
+      <div className="border-l border-lacquer-200 pl-3">
+        <p className="text-[0.8125rem] leading-snug font-semibold">Âm lịch</p>
+        <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted @min-[48rem]:text-sm">Tháng {lunar.month}{lunar.leap ? ' nhuận' : ''} · {canChiYear(lunar.year)}</p>
       </div>
     </div>
   );
@@ -193,13 +193,13 @@ const TONES = {
 function StatCard({ icon: Icon, label, value, foot, tone }) {
   return (
     <div className="lift group min-w-0 rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-5">
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-[13px] font-medium text-muted sm:text-sm">{label}</p>
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl transition sm:h-10 sm:w-10 duration-300 group-hover:scale-110 group-hover:rotate-[-6deg] ${TONES[tone]}`}>
           <Icon size={19} />
         </span>
       </div>
-      <p className="mt-1 text-[26px] leading-tight font-bold text-ink sm:text-[32px]">
+      <p className="mt-1 text-[clamp(1.25rem,0.95rem_+_1cqw,1.875rem)] leading-tight font-bold text-ink [overflow-wrap:anywhere]">
         {Array.isArray(value) ? (
           <>
             <CountUp value={value[0]} /> <span className="text-[#c9b99f]">/</span> <CountUp value={value[1]} />
@@ -210,7 +210,7 @@ function StatCard({ icon: Icon, label, value, foot, tone }) {
           value
         )}
       </p>
-      <p className="mt-3 truncate border-t border-line pt-3 text-xs text-muted">{foot}</p>
+      <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">{foot}</p>
     </div>
   );
 }
