@@ -91,6 +91,7 @@ export const api = {
 
   branches: () => request('GET', '/branches'),
   createBranch: (body) => request('POST', '/branches', body),
+  deleteBranch: (id) => request('DELETE', `/branches/${id}`),
 
   suggestions: (status) => request('GET', `/suggestions${qs({ status })}`),
   createSuggestion: (body) => request('POST', '/suggestions', body),

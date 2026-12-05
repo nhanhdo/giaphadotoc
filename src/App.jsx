@@ -173,6 +173,11 @@ function AuthedApp({ user, clanName, onLogout }) {
       openBranchForm: (founder = null) => {
         if (can('branch:write')) setBranchForm({ founder });
       },
+      deleteBranch: async (id) => {
+        await api.deleteBranch(id);
+        setBranches((items) => items.filter((item) => item.id !== id));
+        afterChange();
+      },
     }),
     [user, clanName, index, branches, memorials, reloadKey, lastDeletedId, can, reloadTree, reloadAll, afterChange],
   );
