@@ -70,7 +70,7 @@ function flowerParts() {
   return { blossom, center };
 }
 
-export function createMaiTree(scene) {
+export function createMaiTree(scene, { fullCrown = false } = {}) {
   const tree = new Group();
   scene.add(tree);
   const random = seededRandom();
@@ -89,6 +89,15 @@ export function createMaiTree(scene) {
     const from = new Vector3(...trunk[upper - 1]);
     const to = new Vector3(...trunk[upper]);
     return from.lerp(to, (y - from.y) / (to.y - from.y));
+  };
+  const addFlower = (position, delay, sizeMultiplier = 1) => {
+    position.x += (random() - 0.5) * 0.13;
+    position.y += (random() - 0.33) * 0.14;
+    position.z += (random() - 0.5) * 0.17;
+    const pose = new Object3D();
+    pose.position.copy(position);
+    pose.rotation.set(-0.35 + (random() - 0.5) * 1.95, (random() - 0.5) * 2.2, random() * Math.PI);
+    flowers.push({ pose, size: (0.60 + random() * 0.61) * sizeMultiplier, delay: delay + Math.floor(random() * 22) });
   };
 
   tiers.forEach(({ y, width, angles }, tier) => {
@@ -112,18 +121,27 @@ export function createMaiTree(scene) {
         const twig = addBranch([twigStart, twigBend, twigEnd], 0.014, 0.003, 5);
 
         for (let i = 0; i < 6; i++) {
-          const position = twig.getPoint(0.30 + i * 0.135);
-          position.x += (random() - 0.5) * 0.13;
-          position.y += (random() - 0.33) * 0.14;
-          position.z += (random() - 0.5) * 0.17;
-          const pose = new Object3D();
-          pose.position.copy(position);
-          pose.rotation.set(-0.35 + (random() - 0.5) * 1.95, (random() - 0.5) * 2.2, random() * Math.PI);
-          flowers.push({ pose, size: 0.60 + random() * 0.61, delay: tier * 5 + Math.floor(random() * 22) });
+          addFlower(twig.getPoint(0.30 + i * 0.135), tier * 5);
         }
       }
     });
   });
+
+  if (fullCrown) {
+    const crown = new Vector3(...trunk.at(-1));
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4 + (random() - 0.5) * 0.34;
+      const spread = 0.22 + random() * 0.31;
+      const tip = crown.clone().add(new Vector3(
+        Math.cos(angle) * spread, 0.32 - spread * 0.48 + random() * 0.11, Math.sin(angle) * spread,
+      ));
+      const start = trunkAt(1.36 + (i % 3) * 0.07);
+      const bend = start.clone().lerp(tip, 0.53);
+      bend.y += 0.06;
+      const twig = addBranch([start, bend, tip], 0.016, 0.003, 6);
+      for (let flower = 0; flower < 9; flower++) addFlower(twig.getPoint(0.34 + flower * 0.082), 27, 0.87);
+    }
+  }
 
   for (let i = 0; i < 5; i++) {
     const angle = i * Math.PI * 2 / 5 + 0.25;

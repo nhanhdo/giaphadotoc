@@ -10,10 +10,10 @@ const AncestralHallScene = lazy(() => import('../components/ancestral-hall/Ances
 const POSTERS = { overview, gate, pond, hall };
 
 const VIEWS = [
-  { id: 'overview', icon: Compass, label: 'Toàn cảnh', detail: 'Nhìn dọc trục sân từ cổng tam quan, qua cầu và hồ sen đến chính điện.' },
-  { id: 'gate', icon: Trees, label: 'Cổng tam quan', detail: 'Ba lối qua cổng mái ngói mở vào khuôn viên, với hai hàng đèn dẫn lối.' },
+  { id: 'overview', icon: Compass, label: 'Toàn cảnh', detail: 'Nhìn dọc trục sân đón, qua cổng tam quan và hồ sen đến chính điện. Hai dãy hành lang nối sân thờ với hậu đường.' },
+  { id: 'gate', icon: Trees, label: 'Cổng tam quan', detail: 'Sân đón có hai đình nghỉ, bồn hoa và lối lát gạch son dẫn đến cổng tam quan.' },
   { id: 'pond', icon: Flower2, label: 'Hồ sen', detail: 'Mặt nước và hai cây mai vàng ôm lấy lối cầu dẫn vào sân thờ.' },
-  { id: 'hall', icon: Landmark, label: 'Chính điện', detail: 'Nhà thờ ba gian với hàng cột son, bậc đá, mái ngói cong và biển Đỗ Tộc Từ Đường.' },
+  { id: 'hall', icon: Landmark, label: 'Chính điện', detail: 'Nhà thờ năm gian với cột son, cửa bức bàn, mái chồng và hai hàng trúc bên sân.' },
 ];
 
 export default function AncestralHallPage() {
@@ -28,7 +28,7 @@ export default function AncestralHallPage() {
         <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-serif text-3xl leading-tight font-bold text-ink sm:text-4xl">Từ đường Đỗ tộc</h1>
-            <p className="mt-1.5 text-sm text-muted">Phối cảnh 3D nhà thờ họ, sân lễ và hồ sen.</p>
+            <p className="mt-1.5 text-sm text-muted">Phối cảnh 3D khuôn viên nhà thờ họ từ sân đón đến hậu đường.</p>
           </div>
           {sceneStatus === 'ready' && (
             <div role="group" aria-label="Ánh sáng khuôn viên" className="flex gap-1 rounded-2xl border border-line bg-white p-1">

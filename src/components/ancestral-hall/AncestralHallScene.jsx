@@ -4,10 +4,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildHall } from './buildHall.js';
 
 const CAMERAS = {
-  overview: { position: [17, 15, 23], target: [0, 0.75, -0.75] },
-  gate: { position: [5.6, 4.9, 13.5], target: [0, 1.7, 5.45] },
+  overview: { position: [18, 28, 40], target: [0, 0.8, -2.3] },
+  gate: { position: [9.2, 8.5, 22.5], target: [0, 1.15, 11.45] },
   pond: { position: [9.6, 5.2, 8.9], target: [0, 0.95, 1.95] },
-  hall: { position: [2.1, 4.9, 4.7], target: [0, 2.45, -6.1] },
+  hall: { position: [1.1, 5.7, 6.9], target: [0, 3.88, -5.35] },
 };
 
 const DAY = {
@@ -36,12 +36,12 @@ export default function AncestralHallScene({ view, night, visible, onStatus }) {
     }
     const scene = new Scene();
     scene.background = new Color(DAY.sky);
-    scene.fog = new Fog(DAY.horizon, 30, 77);
+    scene.fog = new Fog(DAY.horizon, 55, 108);
     const camera = new PerspectiveCamera(42, 1, 0.12, 130);
     const controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
     controls.minDistance = 5;
-    controls.maxDistance = 43;
+    controls.maxDistance = 76;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.rotateSpeed = 0.55;
     controls.zoomSpeed = 0.75;
@@ -65,8 +65,8 @@ export default function AncestralHallScene({ view, night, visible, onStatus }) {
       object.castShadow = object.material !== lanterns;
     });
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 16, bottom: -16, far: 58 });
+    sun.shadow.mapSize.set(1536, 1536);
+    Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, far: 65 });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = 0.035;
     renderer.shadowMap.enabled = true;
