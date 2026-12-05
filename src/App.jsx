@@ -14,6 +14,7 @@ import { Button } from './components/ui.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import TreePage from './pages/TreePage.jsx';
+import AncestralHallPage from './pages/AncestralHallPage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
 import MemorialsPage from './pages/MemorialsPage.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
@@ -185,7 +186,8 @@ function AuthedApp({ user, clanName, onLogout }) {
   const pendingCount = can('suggestion:review') ? (suggestions?.length ?? 0) : 0;
 
   let page;
-  if (loadError)
+  if (route === '/tu-duong') page = <AncestralHallPage />;
+  else if (loadError)
     page = (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6">
         <Seal size={56} />
