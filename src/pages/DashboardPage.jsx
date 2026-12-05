@@ -6,6 +6,7 @@ import { navigate } from '../lib/router.js';
 import { fmtSolar } from '../lib/format.js';
 import { CountUp } from '../lib/motion.js';
 import GenerationChart from '../components/charts/GenerationChart.jsx';
+import maiPoster from '../assets/dashboard-mai.webp';
 
 const DashboardFilm = lazy(() => import('../components/DashboardFilm.jsx'));
 
@@ -191,11 +192,13 @@ function LunarLandscape({ lunar }) {
 
   return (
     <div className="relative isolate min-h-56 overflow-hidden bg-[#162e26] bg-[radial-gradient(ellipse_at_58%_38%,#3d5842,transparent_68%)] sm:min-h-70 lg:min-h-82">
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 grid place-items-center ${canAnimate && sceneReady ? 'invisible' : ''}`}>
-        <div className="grid aspect-square w-[34%] min-w-28 max-w-44 place-items-center rounded-full border border-[#d8b579]/35 bg-[#263f33] shadow-[0_0_0_1.2rem_#c3a06e0e,0_0_0_2.4rem_#c3a06e09]">
-          <Network size={54} strokeWidth={1} className="text-[#dbbc83]" />
-        </div>
-      </div>
+      <img
+        src={maiPoster}
+        alt=""
+        width={840}
+        height={510}
+        className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${canAnimate && sceneReady ? 'invisible' : ''}`}
+      />
       {canAnimate && (
         <Suspense fallback={null}>
           <DashboardFilm playback={playback} onReady={setSceneReady} />
@@ -214,7 +217,7 @@ function LunarLandscape({ lunar }) {
           type="button"
           onClick={() => setPlayback((value) => value + 1)}
           className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-[#efce93]/30 bg-[#0e251e]/90 text-[#fff4db] hover:bg-[#344b39] sm:right-5 sm:bottom-5"
-          aria-label="Phát lại hiệu ứng cây gia phả"
+          aria-label="Phát lại hiệu ứng cây mai vàng"
           title="Phát lại hiệu ứng"
         >
           <RotateCcw size={17} aria-hidden="true" />
