@@ -127,16 +127,17 @@ summary:focus-visible {
 .tree-node .sel-ring {
   display: none;
 }
-.tree-node.selected .sel-ring {
-  display: block;
-  stroke: #d4af37;
-  stroke-width: 3px;
-}
 .tree-node.on-path .sel-ring {
   display: block;
   stroke: #2f8a5b;
   stroke-width: 3px;
   stroke-dasharray: 7 5;
+}
+.tree-node.selected .sel-ring {
+  display: block;
+  stroke: #d4af37;
+  stroke-width: 3px;
+  stroke-dasharray: none;
 }
 .tree-link.on-path {
   stroke: #2f8a5b !important;

@@ -1,23 +1,28 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as d3 from 'd3';
-import { buildHierarchy } from '../lib/treeModel.js';
+import { ancestorsOf, buildHierarchy, nodeIdFor } from '../lib/treeModel.js';
 import {
-  FONT, GAP_Y, NODE_H, SERIF, bounds, drawCard, drawGenerationBands, generationRows, layout, linkPath, styleLink, visibleLinks, visibleNodes,
+  FONT, GAP_Y, NODE_H, NODE_W, SERIF, bounds, drawCard, drawGenerationBands, generationRows, layout, linkPath, styleLink, visibleLinks, visibleNodes,
 } from '../lib/treeRender.js';
 
 const DURATION = 450;
+const MAP_WIDTH = 160;
+const MAP_HEIGHT = 90;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
  * React quản lý state; D3 quản lý DOM bên trong <svg>.
  */
 const FamilyTree = forwardRef(function FamilyTree(
-  { index, collapsed, rootId, maxGeneration, selectedId, highlightId, pathIds, dimGeneration, onSelect, onToggle },
+  { index, collapsed, rootId, maxGeneration, selectedId, highlightId, pathIds, dimGeneration, onSelect, onToggle, showMap },
   ref,
 ) {
   const svgRef = useRef(null);
   const gRef = useRef(null);
   const zoomRef = useRef(null);
+  const mapContent = useRef(null);
+  const mapWindow = useRef(null);
+  const mapProjection = useRef(d3.zoomIdentity);
   const posRef = useRef(new Map()); // vị trí lần render trước (để animate)
   const rootRef = useRef(null);
   const firstRender = useRef(true);
@@ -65,6 +70,23 @@ const FamilyTree = forwardRef(function FamilyTree(
 
   const railWidth = () => ((svgRef.current?.clientWidth ?? 1000) < 640 ? 44 : 64);
 
+  const updateMapWindow = (transform) => {
+    const { clientWidth, clientHeight } = svgRef.current;
+    const projection = mapProjection.current;
+    const [left, top] = projection.apply(transform.invert([railWidth(), 0]));
+    const [right, bottom] = projection.apply(transform.invert([clientWidth, clientHeight]));
+    const x = Math.max(1, left);
+    const y = Math.max(1, top);
+    const width = Math.min(MAP_WIDTH - 1, right) - x;
+    const height = Math.min(MAP_HEIGHT - 1, bottom) - y;
+    d3.select(mapWindow.current)
+      .attr('display', width > 0 && height > 0 ? null : 'none')
+      .attr('x', x)
+      .attr('y', y)
+      .attr('width', Math.max(0, width))
+      .attr('height', Math.max(0, height));
+  };
+
   // ---- Khởi tạo zoom/pan một lần ----
   useEffect(() => {
     const svg = d3.select(svgRef.current);
@@ -82,6 +104,7 @@ const FamilyTree = forwardRef(function FamilyTree(
       g.attr('transform', t);
       svg.classed('zoom-far', t.k < 0.5);
       updateLabels(t);
+      updateMapWindow(t);
     };
     const zoom = d3
       .zoom()
@@ -91,10 +114,11 @@ const FamilyTree = forwardRef(function FamilyTree(
     onZoom(d3.zoomTransform(svg.node())); // giữ transform khi effect chạy lại (StrictMode/HMR)
     zoomRef.current = zoom;
     // Xoay màn hình / đổi kích thước: cập nhật lại cột Đời
-    const ro = new ResizeObserver(() => updateLabels(d3.zoomTransform(svg.node())));
+    const ro = new ResizeObserver(() => onZoom(d3.zoomTransform(svg.node())));
     ro.observe(svg.node());
     return () => {
       ro.disconnect();
+      svg.interrupt().on('.zoom', null);
       svg.selectAll('*').remove();
     };
   }, []);
@@ -137,12 +161,23 @@ const FamilyTree = forwardRef(function FamilyTree(
     const prev = posRef.current;
     const nodes = visibleNodes(root);
     const links = visibleLinks(root);
+    const b = bounds(nodes);
+    const mapScale = Math.min((MAP_WIDTH - 12) / b.w, (MAP_HEIGHT - 12) / b.h);
+    mapProjection.current = d3.zoomIdentity
+      .translate(MAP_WIDTH / 2 - (b.x0 + b.w / 2) * mapScale, MAP_HEIGHT / 2 - (b.y0 + b.h / 2) * mapScale)
+      .scale(mapScale);
+    const overview = d3.select(mapContent.current).attr('transform', mapProjection.current);
+    overview.select('.map-links').attr('d', links.map((l) => linkPath(l.source, l.target)).join(''));
+    overview.select('.map-nodes').attr('d', nodes.map(({ x, y }) =>
+      `M${x - NODE_W / 2},${y - NODE_H / 2}h${NODE_W}v${NODE_H}h-${NODE_W}Z`,
+    ).join(''));
+    updateMapWindow(d3.zoomTransform(svgRef.current));
     const g = gRef.current;
     const t = g.transition().duration(DURATION);
 
     // Dải nền theo đời + nhãn đời
     rowsRef.current = generationRows(nodes);
-    drawGenerationBands(g.select('.bands'), rowsRef.current, bounds(nodes));
+    drawGenerationBands(g.select('.bands'), rowsRef.current, b);
     updateLabels(d3.zoomTransform(svgRef.current));
 
     // Lần đầu mở: cây "mọc" dần từ thủy tổ xuống từng đời
@@ -253,19 +288,65 @@ const FamilyTree = forwardRef(function FamilyTree(
   // ---- Trạng thái hiển thị (không cần dựng lại bố cục) ----
   useEffect(() => {
     if (!gRef.current) return;
-    const onPath = new Set(pathIds || []);
+    const selectedNode = selectedId == null ? null : nodeIdFor(index, selectedId);
+    const onPath = new Set(pathIds ?? (selectedNode == null ? [] : [selectedNode, ...ancestorsOf(index, selectedNode)]));
     const g = gRef.current;
     g.selectAll('g.tree-node')
       .classed('selected', (d) => d.data.id === selectedId || d.data.spouses?.some((s) => s.member.id === selectedId))
       .classed('highlight', (d) => d.data.id === highlightId)
       .classed('on-path', (d) => onPath.has(d.data.id) || d.data.spouses?.some((s) => onPath.has(s.member.id)))
-      .classed('dimmed', (d) => dimGeneration != null && d.data.member.generation !== dimGeneration);
+      .classed('dimmed', (d) => dimGeneration != null && d.data.member.generation !== dimGeneration && !onPath.has(d.data.id));
     g.selectAll('path.tree-link')
       .classed('on-path', (l) => onPath.has(l.source.data.id) && onPath.has(l.target.data.id))
-      .classed('dimmed', (l) => dimGeneration != null && l.target.data.member.generation !== dimGeneration);
+      .classed('dimmed', (l) => dimGeneration != null && l.target.data.member.generation !== dimGeneration
+        && !(onPath.has(l.source.data.id) && onPath.has(l.target.data.id)));
+    d3.select(mapContent.current).select('.map-links-on-path').attr('d', rootRef.current
+      ? visibleLinks(rootRef.current)
+        .filter((l) => onPath.has(l.source.data.id) && onPath.has(l.target.data.id))
+        .map((l) => linkPath(l.source, l.target)).join('')
+      : '');
   });
 
-  return <svg ref={svgRef} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />;
+  const navigateMap = (event) => {
+    const svg = d3.select(svgRef.current);
+    const zoom = zoomRef.current;
+    if (!zoom) return;
+    const transform = d3.zoomTransform(svg.node());
+    const { w, h } = viewport();
+    if (event.type === 'keydown') {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      svg.interrupt().call(zoom.translateBy, -step[0] * w / (4 * transform.k), -step[1] * h / (4 * transform.k));
+      return;
+    }
+    const [x, y] = mapProjection.current.invert(d3.pointer(event.nativeEvent, event.currentTarget));
+    svg.interrupt().call(zoom.translateTo, x, y, [(w + railWidth()) / 2, h / 2]);
+  };
+
+  return (
+    <>
+      <svg ref={svgRef} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />
+      <div id="tree-overview" hidden={!showMap} className="glass absolute bottom-3 left-[52px] z-20 rounded-xl p-1.5 sm:left-[76px] lg:bottom-17">
+        <svg
+          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+          className="h-[72px] w-32 cursor-crosshair rounded-lg bg-paper sm:h-[90px] sm:w-40"
+          tabIndex={0}
+          role="group"
+          aria-label="Bản đồ cây gia phả. Dùng các phím mũi tên để di chuyển vùng nhìn."
+          onClick={navigateMap}
+          onKeyDown={navigateMap}
+        >
+          <g ref={mapContent} aria-hidden="true" fill="none">
+            <path className="map-links stroke-[#927b5f]" vectorEffect="non-scaling-stroke" />
+            <path className="map-links-on-path stroke-[#276746]" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <path className="map-nodes fill-lacquer-600" />
+          </g>
+          <rect ref={mapWindow} className="fill-lacquer-600/10 stroke-lacquer-800" strokeWidth="1.5" aria-hidden="true" />
+        </svg>
+      </div>
+    </>
+  );
 });
 
 export default FamilyTree;

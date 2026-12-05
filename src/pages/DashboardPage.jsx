@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
-import { ArrowRight, CalendarHeart, Flower2, GitBranch, GitCompare, Inbox, Layers, Network, Printer, UserPlus, Users } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CalendarHeart, Flower2, GitBranch, GitCompare, Inbox, Layers, Network, Printer, RotateCcw, UserPlus, Users } from 'lucide-react';
 import { canChiYear, solarToLunar, todayVN, weekdayVN } from '@shared/lunar.js';
 import { useApp } from '../context.js';
 import { navigate } from '../lib/router.js';
 import { fmtSolar } from '../lib/format.js';
 import { CountUp } from '../lib/motion.js';
 import GenerationChart from '../components/charts/GenerationChart.jsx';
+
+const DashboardFilm = lazy(() => import('../components/DashboardFilm.jsx'));
 
 const TYPE = { update_member: 'Sửa thông tin', add_child: 'Thêm con', add_spouse: 'Thêm vợ/chồng', other: 'Khác' };
 
@@ -56,50 +58,36 @@ export default function DashboardPage({ suggestions }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="stagger mx-auto max-w-[1400px] space-y-4 p-4 sm:space-y-5 sm:p-6">
-        {/* Lời chào + ngày Âm lịch */}
-        <section className="relative overflow-hidden rounded-3xl border border-lacquer-100 bg-gradient-to-br from-[#fff9f1] via-[#fff3e3] to-[#fde6c8] p-5 shadow-[var(--shadow-soft)] sm:p-7">
-          <svg className="pointer-events-none absolute right-48 -bottom-20 h-72 w-72 opacity-[0.07]" viewBox="0 0 200 200" aria-hidden="true">
-            {[...Array(5)].map((_, i) => (
-              <circle key={i} cx="100" cy="100" r={25 + i * 17} fill="none" stroke="#7f4a17" strokeWidth="2" />
-            ))}
-          </svg>
-          <div className="relative flex flex-wrap items-start gap-6">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted">
-                {weekdayVN(t)}, {t.day} tháng {t.month}, {t.year}
-              </p>
-              <h1 className="mt-1 font-serif text-[22px] leading-snug font-bold break-words text-ink sm:text-[28px]">
-                {greeting()}, <span className="text-lacquer-600">{user.displayName}</span>
-              </h1>
-              <p className="mt-1 text-sm text-muted">Uống nước nhớ nguồn – chúc gia đạo an khang, con cháu hiếu thảo.</p>
-              <p className="mt-2 inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-lacquer-700 sm:hidden">
-                Âm lịch: {l.day}/{l.month}
-                {l.leap ? ' nhuận' : ''} năm {canChiYear(l.year)}
-              </p>
-              <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                {actions.map((a, i) => (
-                  <button
-                    key={a.label}
-                    onClick={a.onClick}
-                    className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs font-medium leading-snug transition sm:px-3.5 sm:text-[13px] ${
-                      i === 0
-                        ? 'border-lacquer-700 bg-lacquer-700 text-white hover:bg-lacquer-800'
-                        : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-200 hover:bg-white hover:text-lacquer-800'
-                    }`}
-                  >
-                    <a.icon size={16} aria-hidden="true" className={`shrink-0 ${i === 0 ? 'text-white' : 'text-lacquer-700'}`} />
-                    <span>{a.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="shine hidden w-40 shrink-0 flex-col items-center sm:flex rounded-3xl bg-gradient-to-b from-[#f0a56a] to-[#d9734a] px-4 py-5 text-white shadow-[0_12px_28px_-10px_rgb(217_115_74/0.7)]">
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase opacity-90">Âm lịch</p>
-              <p className="font-serif text-6xl leading-tight font-bold">{l.day}</p>
-              <p className="text-sm font-medium">Tháng {l.month}{l.leap ? ' nhuận' : ''}</p>
-              <p className="mt-2 rounded-full bg-white/25 px-3 py-0.5 text-xs font-semibold">{canChiYear(l.year)}</p>
+        <section className="overflow-hidden rounded-[2rem] border border-lacquer-100 bg-[#fffaf1] shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col justify-center bg-[radial-gradient(ellipse_at_top_left,#fffdf8,transparent_75%)] p-5 sm:p-8 xl:p-10">
+            <p className="flex items-center gap-2 text-xs font-semibold text-lacquer-800 sm:text-sm">
+              <CalendarHeart size={16} aria-hidden="true" />
+              {weekdayVN(t)}, {t.day} tháng {t.month}, {t.year}
+            </p>
+            <h1 className="mt-4 font-serif text-[clamp(1.75rem,3.3vw,3.5rem)] leading-[1.1] font-bold break-words text-ink">
+              {greeting()},
+              <span className="mt-1 block text-lacquer-700">{user.displayName}</span>
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted">Uống nước nhớ nguồn, gìn giữ gia phả cho đời sau.</p>
+            <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+              {actions.map((a, i) => (
+                <button
+                  key={a.label}
+                  type="button"
+                  onClick={a.onClick}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold motion-safe:transition motion-safe:hover:-translate-y-0.5 sm:text-sm ${
+                    i === 0
+                      ? 'border-lacquer-700 bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800'
+                      : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-300 hover:bg-white'
+                  }`}
+                >
+                  <a.icon size={16} aria-hidden="true" className={i ? 'text-lacquer-700' : 'text-white'} />
+                  {a.label}
+                </button>
+              ))}
             </div>
           </div>
+          <LunarLandscape lunar={l} />
         </section>
 
         {/* Ngày giỗ hôm nay / sắp tới – thông tin quan trọng nhất trong ngày */}
@@ -181,6 +169,57 @@ export default function DashboardPage({ suggestions }) {
           </ul>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function LunarLandscape({ lunar }) {
+  const [canAnimate, setCanAnimate] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [playback, setPlayback] = useState(0);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      setCanAnimate(!preference.matches);
+      if (preference.matches) setSceneReady(false);
+    };
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
+
+  return (
+    <div className="relative isolate min-h-56 overflow-hidden bg-[#162e26] bg-[radial-gradient(ellipse_at_58%_38%,#3d5842,transparent_68%)] sm:min-h-70 lg:min-h-82">
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 grid place-items-center ${canAnimate && sceneReady ? 'invisible' : ''}`}>
+        <div className="grid aspect-square w-[34%] min-w-28 max-w-44 place-items-center rounded-full border border-[#d8b579]/35 bg-[#263f33] shadow-[0_0_0_1.2rem_#c3a06e0e,0_0_0_2.4rem_#c3a06e09]">
+          <Network size={54} strokeWidth={1} className="text-[#dbbc83]" />
+        </div>
+      </div>
+      {canAnimate && (
+        <Suspense fallback={null}>
+          <DashboardFilm playback={playback} onReady={setSceneReady} />
+        </Suspense>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0c2019]/90 to-transparent" aria-hidden="true" />
+      <div className="absolute bottom-3 left-3 flex items-center gap-3 rounded-2xl border border-[#efce93]/25 bg-[#0e251e]/90 px-3 py-2 text-[#fff4db] sm:bottom-5 sm:left-5 sm:px-4">
+        <span className="font-serif text-4xl leading-none font-semibold text-[#f0ce8e] sm:text-5xl">{lunar.day}</span>
+        <div className="border-l border-[#efce93]/25 pl-3">
+          <p className="text-xs font-semibold">Âm lịch</p>
+          <p className="text-xs text-[#eeddbf]">Tháng {lunar.month}{lunar.leap ? ' nhuận' : ''} · {canChiYear(lunar.year)}</p>
+        </div>
+      </div>
+      {canAnimate && sceneReady && (
+        <button
+          type="button"
+          onClick={() => setPlayback((value) => value + 1)}
+          className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-[#efce93]/30 bg-[#0e251e]/90 text-[#fff4db] hover:bg-[#344b39] sm:right-5 sm:bottom-5"
+          aria-label="Phát lại hiệu ứng cây gia phả"
+          title="Phát lại hiệu ứng"
+        >
+          <RotateCcw size={17} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

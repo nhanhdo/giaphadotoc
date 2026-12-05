@@ -1,5 +1,5 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GitBranch, Layers, Maximize, Minus, Plus, Route, Sparkles, UserPlus, X } from 'lucide-react';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GitBranch, Layers, Map, Maximize, Minus, Plus, Route, Sparkles, UserPlus, X } from 'lucide-react';
 import { useApp } from '../context.js';
 import { ancestorsOf, defaultCollapsed, nodeIdFor } from '../lib/treeModel.js';
 import FamilyTree from '../components/FamilyTree.jsx';
@@ -18,6 +18,7 @@ export default function TreePage({ request, visible = true }) {
   const [highlightId, setHighlightId] = useState(null);
   const [pathIds, setPathIds] = useState(null);
   const [pendingFocus, setPendingFocus] = useState(null);
+  const [showMap, setShowMap] = useState(false);
   const treeRef = useRef(null);
 
   // người vừa bị xóa -> đóng drawer
@@ -128,6 +129,7 @@ export default function TreePage({ request, visible = true }) {
         dimGeneration={dimGeneration}
         onSelect={setSelectedId}
         onToggle={toggle}
+        showMap={showMap}
       />
 
       {/* Thanh lọc nổi */}
@@ -176,6 +178,15 @@ export default function TreePage({ request, visible = true }) {
               </option>
             ))}
           </FilterSelect>
+          <button
+            type="button"
+            aria-expanded={showMap}
+            aria-controls="tree-overview"
+            onClick={() => setShowMap((open) => !open)}
+            className={`flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition hover:bg-lacquer-50 ${showMap ? 'bg-lacquer-50 text-lacquer-800' : 'text-muted'}`}
+          >
+            <Map size={15} aria-hidden="true" /> Bản đồ
+          </button>
           {filtersActive && (
             <button
               onClick={() => {
