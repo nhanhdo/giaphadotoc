@@ -8,7 +8,7 @@ import {
 const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
-const FLOW_PERIOD = 5;
+const FLOW_PERIOD = 10;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
@@ -298,7 +298,9 @@ const FamilyTree = forwardRef(function FamilyTree(
     const pulseEnd = Math.min(0.65 / FLOW_PERIOD, phaseStep * 0.92) * 100;
     cards.select('.toggle-btn')
       .style('--toggle-glow-delay', (node) => `${flowPhase.get(node.data.id) * FLOW_PERIOD}s`)
-      .style('--toggle-glow-peak', `${pulseEnd * 0.25}%`)
+      .style('--toggle-glow-first', `${pulseEnd * 0.18}%`)
+      .style('--toggle-glow-gap', `${pulseEnd * 0.46}%`)
+      .style('--toggle-glow-second', `${pulseEnd * 0.68}%`)
       .style('--toggle-glow-end', `${pulseEnd}%`);
 
     posRef.current = new Map(nodes.map((d) => [d.data.id, { x: d.x, y: d.y }]));
@@ -354,7 +356,7 @@ const FamilyTree = forwardRef(function FamilyTree(
 
   return (
     <>
-      <svg ref={svgRef} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />
+      <svg ref={svgRef} style={{ '--tree-flow-period': `${FLOW_PERIOD}s` }} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />
       <div id="tree-overview" hidden={!showMap} className="glass absolute bottom-3 left-[52px] z-20 rounded-xl p-1.5 sm:left-[76px] lg:bottom-17">
         <svg
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}

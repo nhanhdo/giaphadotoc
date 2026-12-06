@@ -963,7 +963,7 @@ input::-ms-clear {
     opacity: 0.9;
     pointer-events: none;
     animation:
-      tree-link-flow 5s linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite,
+      tree-link-flow var(--tree-flow-period) linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite,
       tree-link-rainbow 21s linear var(--rainbow-delay, 0s) infinite;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
@@ -973,7 +973,9 @@ input::-ms-clear {
     display: none;
   }
   [data-theme='dark'] .tree-svg .toggle-btn .toggle-bg {
-    animation: tree-toggle-glow 5s linear(0, 1 var(--toggle-glow-peak), 0 var(--toggle-glow-end), 0) var(--toggle-glow-delay) infinite;
+    animation: tree-toggle-glow var(--tree-flow-period)
+      linear(0, 1 var(--toggle-glow-first), 0 var(--toggle-glow-gap), 1 var(--toggle-glow-second), 0 var(--toggle-glow-end), 0)
+      var(--toggle-glow-delay) infinite;
   }
 }
 @keyframes tree-link-flow {
