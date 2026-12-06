@@ -9,6 +9,7 @@ const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
 const MIN_FLOW_PERIOD = 10;
+const FLOW_SPEED_MULTIPLIER = 2;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
@@ -163,20 +164,20 @@ const FamilyTree = forwardRef(function FamilyTree(
     const nodes = visibleNodes(root);
     // Budget travel time by path length so long links never race to meet a fixed phase.
     const arrivals = new Map();
-    const stagger = Math.min(0.68, 6 / Math.max(1, nodes.length));
+    const stagger = Math.min(0.68, 6 / Math.max(1, nodes.length)) / FLOW_SPEED_MULTIPLIER;
     let lastArrival = 0;
     for (const node of nodes) {
       const parent = node.parent;
       const fromRoot = parent && (!parent.parent || parent.parent.data.virtual);
       const distance = parent ? Math.abs(node.x - parent.x) + GAP_Y : 0;
-      const travel = fromRoot ? Math.max(1.8, distance / 100) : Math.max(0.85, distance / 180);
+      const travel = (fromRoot ? Math.max(1.8, distance / 100) : Math.max(0.85, distance / 180)) / FLOW_SPEED_MULTIPLIER;
       const arrival = parent && !parent.data.virtual
         ? Math.max(lastArrival + stagger, arrivals.get(parent.data.id) + travel)
         : lastArrival + stagger;
       arrivals.set(node.data.id, arrival);
       lastArrival = arrival;
     }
-    const flowPeriod = Math.max(MIN_FLOW_PERIOD, lastArrival + 1.3);
+    const flowPeriod = Math.max(MIN_FLOW_PERIOD / FLOW_SPEED_MULTIPLIER, lastArrival + 1.3 / FLOW_SPEED_MULTIPLIER);
     const links = visibleLinks(root);
     const b = bounds(nodes);
     const mapScale = Math.min((MAP_WIDTH - 12) / b.w, (MAP_HEIGHT - 12) / b.h);

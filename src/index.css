@@ -955,20 +955,20 @@ input::-ms-clear {
   [data-theme='dark'] .tree-svg .tree-link-flow:not(.adopted) {
     display: inline;
     fill: none;
-    stroke: #a3d2f2;
-    stroke-width: 2.6px;
+    --flow-color: #7cd9ff;
+    --flow-halo: #39baff;
+    stroke: var(--flow-color);
+    stroke-width: 4px;
+    filter: drop-shadow(0 0 3px var(--flow-halo));
     stroke-linecap: round;
     stroke-dasharray: 7 120;
     stroke-dashoffset: 7;
-    opacity: 0.9;
     pointer-events: none;
     animation: tree-link-flow var(--tree-flow-period) linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.flow-female:not(.adopted) {
-    stroke: #efaccb;
-  }
-  [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
-    opacity: 1;
+    --flow-color: #ffa4d7;
+    --flow-halo: #ff62ae;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.dimmed:not(.adopted) {
     display: none;
