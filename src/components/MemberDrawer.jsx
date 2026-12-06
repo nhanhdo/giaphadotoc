@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Baby, BookOpen, Calendar, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
+  Baby, BookOpen, Calendar, Camera, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { upcomingMemorials } from '@shared/lunar.js';
 import { api } from '../api.js';
 import { useApp } from '../context.js';
+import MemberAvatarModal from './MemberAvatarModal.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
 import { Badge, Button } from './ui.jsx';
 import { GENDER_LABEL, MARRIAGE_STATUS, fmtDateOrYear, fmtLunar, fmtSolar, lifeSpan, wifeRankLabel } from '../lib/format.js';
@@ -74,7 +75,8 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
 }
 
 export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
-  const { branches, can, openBranchForm, openExport } = useApp();
+  const { branches, can, openBranchForm, openExport, reloadTree } = useApp();
+  const [avatarMemberId, setAvatarMemberId] = useState(null);
   const [result, setResult] = useState(null);
   const loading = !result || result.memberId !== memberId || result.reloadKey !== reloadKey;
   const m = loading ? null : result.member;
@@ -132,11 +134,13 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             </button>
             <div className="flex items-center gap-3 sm:gap-4">
               <div
-                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full font-serif text-2xl font-bold ring-4 ring-surface ${
+                className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full font-serif text-2xl font-bold ring-4 ring-surface ${
                   male ? 'bg-[#e8eff7] text-male' : 'bg-[#f8e9ef] text-female'
                 } ${m.isAlive ? '' : 'grayscale'} shadow-sm`}
               >
-                {m.avatarUrl ? <img src={m.avatarUrl} alt="" className="h-full w-full rounded-full object-cover" /> : m.fullName.trim().split(/\s+/).pop()[0]}
+                {m.fullName.trim().split(/\s+/).pop()[0]}
+                {m.avatarUrl && <img key={m.avatarUrl} src={m.avatarUrl} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover"
+                  onError={(event) => { event.currentTarget.hidden = true; }} />}
               </div>
               <div className="min-w-0">
                 <h2 className="font-serif text-[20px] leading-tight font-bold text-ink sm:text-[22px]">{m.fullName}</h2>
@@ -154,6 +158,11 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
                 </div>
               </div>
             </div>
+            {canWrite && (
+              <Button variant={m.avatarUrl ? 'secondary' : 'add'} className="mt-3" onClick={() => setAvatarMemberId(m.id)}>
+                <Camera size={15} /> {m.avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
+              </Button>
+            )}
             {lifeSpan(m) && <p className="mt-3 text-sm text-[#6b5d4f]">{lifeSpan(m)}</p>}
           </div>
 
@@ -326,6 +335,19 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
           </div>
         </>}
       </div>
+      {m && avatarMemberId === m.id && canWrite && (
+        <MemberAvatarModal
+          member={m}
+          onClose={() => setAvatarMemberId(null)}
+          onSaved={(avatarUrl) => {
+            setResult((current) => current?.member?.id === m.id
+              ? { ...current, member: { ...current.member, avatarUrl } }
+              : current);
+            setAvatarMemberId(null);
+            reloadTree();
+          }}
+        />
+      )}
     </aside>
   );
 }

@@ -122,12 +122,18 @@ export function drawCard(g, d, { interactive = true } = {}) {
   // ---------- Bản đầy đủ (gần) ----------
   const near = g.append('g').attr('class', 'lod-near');
 
-  // Avatar chữ cái
+  // Chữ cái nằm dưới ảnh để dự phòng nếu ảnh không tải được.
   const ax = x0 + 38;
   const ay = y0 + 40;
   near.append('circle').attr('cx', ax).attr('cy', ay).attr('r', 21).attr('fill', C.tint).attr('stroke', C.ring).attr('stroke-width', 1.5);
   near.append('text').attr('x', ax).attr('y', ay + 7).attr('text-anchor', 'middle').attr('font-family', SERIF)
     .attr('font-size', 19).attr('font-weight', 700).attr('fill', C.text).text(initialOf(m.fullName));
+
+  if (interactive && m.avatarUrl) {
+    near.append('image').attr('href', m.avatarUrl)
+      .attr('x', ax - 20).attr('y', ay - 20).attr('width', 40).attr('height', 40)
+      .attr('preserveAspectRatio', 'xMidYMid slice').style('clip-path', 'circle(50%)');
+  }
 
   // Tên + dòng phụ (đời đã hiển thị ở cột "Đời" bên trái)
   const tx = x0 + 68;
