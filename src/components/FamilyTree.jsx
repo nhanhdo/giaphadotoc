@@ -9,7 +9,7 @@ const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
 const MIN_FLOW_PERIOD = 10;
-const FLOW_SPEED_MULTIPLIER = 2;
+const FLOW_SPEED_MULTIPLIER = 6;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
