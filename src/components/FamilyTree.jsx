@@ -8,7 +8,7 @@ import {
 const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
-const FLOW_PERIOD = 10;
+const MIN_FLOW_PERIOD = 10;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
@@ -161,9 +161,22 @@ const FamilyTree = forwardRef(function FamilyTree(
     rootRef.current = root;
     const prev = posRef.current;
     const nodes = visibleNodes(root);
-    // Parent phases precede their children. Each connector arrives at its child's phase.
-    const phaseStep = 0.9 / Math.max(1, nodes.length);
-    const flowPhase = new Map(nodes.map((node, i) => [node.data.id, i * phaseStep]));
+    // Budget travel time by path length so long links never race to meet a fixed phase.
+    const arrivals = new Map();
+    const stagger = Math.min(0.68, 6 / Math.max(1, nodes.length));
+    let lastArrival = 0;
+    for (const node of nodes) {
+      const parent = node.parent;
+      const fromRoot = parent && (!parent.parent || parent.parent.data.virtual);
+      const distance = parent ? Math.abs(node.x - parent.x) + GAP_Y : 0;
+      const travel = fromRoot ? Math.max(1.8, distance / 100) : Math.max(0.85, distance / 180);
+      const arrival = parent && !parent.data.virtual
+        ? Math.max(lastArrival + stagger, arrivals.get(parent.data.id) + travel)
+        : lastArrival + stagger;
+      arrivals.set(node.data.id, arrival);
+      lastArrival = arrival;
+    }
+    const flowPeriod = Math.max(MIN_FLOW_PERIOD, lastArrival + 1.3);
     const links = visibleLinks(root);
     const b = bounds(nodes);
     const mapScale = Math.min((MAP_WIDTH - 12) / b.w, (MAP_HEIGHT - 12) / b.h);
@@ -176,7 +189,7 @@ const FamilyTree = forwardRef(function FamilyTree(
       `M${x - NODE_W / 2},${y - NODE_H / 2}h${NODE_W}v${NODE_H}h-${NODE_W}Z`,
     ).join(''));
     updateMapWindow(d3.zoomTransform(svgRef.current));
-    const g = gRef.current;
+    const g = gRef.current.style('--tree-flow-period', `${flowPeriod}s`);
     const t = g.transition().duration(DURATION);
 
     // Dải nền theo đời + nhãn đời
@@ -241,8 +254,8 @@ const FamilyTree = forwardRef(function FamilyTree(
     styleLink(connections.select('.tree-link'));
     connections.select('.tree-link-flow')
       .classed('adopted', (l) => l.target.data.member?.lineageLinkType === 'adopted')
-      .style('--flow-start', (l) => `${flowPhase.get(l.source.data.id) * 100}%`)
-      .style('--flow-end', (l) => `${flowPhase.get(l.target.data.id) * 100}%`)
+      .style('--flow-start', (l) => `${arrivals.get(l.source.data.id) / flowPeriod * 100}%`)
+      .style('--flow-end', (l) => `${arrivals.get(l.target.data.id) / flowPeriod * 100}%`)
       .style('--rainbow-delay', (_, i) => `${-(i % 7) * 3}s`);
 
     // Nodes
@@ -295,9 +308,15 @@ const FamilyTree = forwardRef(function FamilyTree(
         drawCard(sel, d, { interactive: true });
       });
 
-    const pulseEnd = Math.min(0.65 / FLOW_PERIOD, phaseStep * 0.92) * 100;
+    const pulseEnd = Math.min(0.65, stagger * 0.92) / flowPeriod * 100;
+    const arrivalDelay = (node) => `${arrivals.get(node.data.id)}s`;
+    const cardGlowEnd = 0.85 / flowPeriod * 100;
+    cards.select('.card-bg')
+      .style('--arrival-delay', arrivalDelay)
+      .style('--card-glow-peak', `${cardGlowEnd * 0.2}%`)
+      .style('--card-glow-end', `${cardGlowEnd}%`);
     cards.select('.toggle-btn')
-      .style('--toggle-glow-delay', (node) => `${flowPhase.get(node.data.id) * FLOW_PERIOD}s`)
+      .style('--arrival-delay', arrivalDelay)
       .style('--toggle-glow-first', `${pulseEnd * 0.18}%`)
       .style('--toggle-glow-gap', `${pulseEnd * 0.46}%`)
       .style('--toggle-glow-second', `${pulseEnd * 0.68}%`)
@@ -356,7 +375,7 @@ const FamilyTree = forwardRef(function FamilyTree(
 
   return (
     <>
-      <svg ref={svgRef} style={{ '--tree-flow-period': `${FLOW_PERIOD}s` }} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />
+      <svg ref={svgRef} className="tree-svg h-full w-full select-none" role="img" aria-label="Cây gia phả" />
       <div id="tree-overview" hidden={!showMap} className="glass absolute bottom-3 left-[52px] z-20 rounded-xl p-1.5 sm:left-[76px] lg:bottom-17">
         <svg
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
