@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Check, Inbox, Loader2, Network, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Inbox, Network, X } from 'lucide-react';
 import { navigate } from '../lib/router.js';
 import { api } from '../api.js';
 import { Badge, Button, ErrorBox, inputCls } from './ui.jsx';
+import LoadingSpinner from './LoadingSpinner.jsx';
 
 const TYPE = { update_member: 'Sửa thông tin', add_child: 'Thêm con', add_spouse: 'Thêm vợ/chồng', other: 'Khác' };
 const STATUS = { pending: ['Chờ duyệt', 'amber'], approved: ['Đã duyệt', 'green'], rejected: ['Từ chối', 'red'] };
@@ -64,20 +65,27 @@ export default function SuggestionsPanel({ user, onChanged }) {
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const loading = items === null && !error;
 
-  const load = useCallback(() => {
+  useEffect(() => {
+    let active = true;
     setItems(null);
-    api.suggestions(status || undefined).then(setItems).catch(setError);
-  }, [status]);
-  useEffect(load, [load]);
+    setError(null);
+    api.suggestions(status || undefined)
+      .then((result) => { if (active) setItems(result); })
+      .catch((err) => { if (active) setError(err); });
+    return () => { active = false; };
+  }, [status, reloadKey]);
 
   const act = async (s, approve) => {
-    setBusy(s.id);
+    if (busy) return;
+    setBusy({ id: s.id, approve });
     setError(null);
     try {
       if (approve) await api.approveSuggestion(s.id, notes[s.id]);
       else await api.rejectSuggestion(s.id, notes[s.id]);
-      load();
+      setReloadKey((key) => key + 1);
       if (approve) onChanged();
     } catch (e) {
       setError(e);
@@ -101,7 +109,7 @@ export default function SuggestionsPanel({ user, onChanged }) {
         ))}
       </div>
       <ErrorBox error={error} />
-      {!items && <Loader2 className="mx-auto animate-spin text-stone-400" />}
+      {loading && <LoadingSpinner className="min-h-36" label="Đang tải đề xuất…" />}
       {items?.length === 0 && (
         <div className="flex flex-col items-center px-4 py-10 text-center">
           <span className="float flex h-14 w-14 items-center justify-center rounded-2xl bg-lacquer-50 text-lacquer-500">
@@ -122,7 +130,7 @@ export default function SuggestionsPanel({ user, onChanged }) {
           )}
         </div>
       )}
-      <div className="space-y-3">
+      <div className="space-y-3" aria-busy={loading}>
         {items?.map((s) => (
           <div key={s.id} className="rounded-lg border border-stone-200 p-3">
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -150,11 +158,15 @@ export default function SuggestionsPanel({ user, onChanged }) {
                   value={notes[s.id] ?? ''}
                   onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })}
                 />
-                <Button variant="secondary" onClick={() => act(s, false)} disabled={busy === s.id}>
-                  <X size={14} /> Từ chối
+                <Button variant="secondary" onClick={() => act(s, false)} disabled={busy !== null}>
+                  {busy?.id === s.id && !busy.approve
+                    ? <LoadingSpinner variant="inline" label="Đang từ chối…" />
+                    : <><X size={14} aria-hidden="true" /> Từ chối</>}
                 </Button>
-                <Button onClick={() => act(s, true)} disabled={busy === s.id}>
-                  {busy === s.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Duyệt & áp dụng
+                <Button onClick={() => act(s, true)} disabled={busy !== null}>
+                  {busy?.id === s.id && busy.approve
+                    ? <LoadingSpinner variant="inline" label="Đang duyệt…" />
+                    : <><Check size={14} aria-hidden="true" /> Duyệt & áp dụng</>}
                 </Button>
               </div>
             )}
