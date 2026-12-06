@@ -943,3 +943,33 @@ input::-ms-clear {
 [data-theme='dark'] :is([class~='bg-[#f7efe3]'], [class~='bg-[#f4f1ee]']) {
   background-color: var(--color-paper-dark);
 }
+
+/* Vệt sáng chạy trên chính đường nối của cây tương tác. */
+.tree-link-flow {
+  display: none;
+}
+[data-theme='dark'] .tree-svg .tree-link:not(.on-path) {
+  stroke: #92806c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='dark'] .tree-svg .tree-link-flow:not(.adopted) {
+    display: inline;
+    fill: none;
+    stroke: #ffe1a6;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-dasharray: 12 308;
+    opacity: 0.82;
+    pointer-events: none;
+    animation: tree-link-flow 6s linear infinite;
+  }
+  [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
+    stroke: #bce8cd;
+  }
+  [data-theme='dark'] .tree-svg .tree-link-flow.dimmed:not(.adopted) {
+    display: none;
+  }
+}
+@keyframes tree-link-flow {
+  to { stroke-dashoffset: -320; }
+}

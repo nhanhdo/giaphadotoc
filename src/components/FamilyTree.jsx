@@ -198,30 +198,42 @@ const FamilyTree = forwardRef(function FamilyTree(
       return { x: 0, y: 0 };
     };
 
-    // Links
-    g.select('.links')
-      .selectAll('path.tree-link')
+    // Keep the light trail on the same geometry as the interactive link.
+    const connections = g.select('.links')
+      .selectAll('g.tree-connection')
       .data(links, (l) => l.target.data.id)
       .join(
-        (enter) =>
-          styleLink(enter.append('path').attr('class', 'tree-link'))
+        (enter) => {
+          const groups = enter.append('g').attr('class', 'tree-connection');
+          groups.append('path').attr('class', 'tree-link');
+          groups.append('path').attr('class', 'tree-link-flow').attr('aria-hidden', 'true');
+          groups.selectAll('path')
             .attr('d', (l) => {
               const o = origin(l.target);
               return linkPath(o, o);
             })
-            .call((s) => s.transition(t).delay((l) => delay(l.target)).duration(dur).ease(d3.easeCubicOut).attr('d', (l) => linkPath(l.source, l.target))),
-        (update) => styleLink(update).call((s) => s.transition(t).attr('d', (l) => linkPath(l.source, l.target))),
-        (exit) =>
-          exit.call((s) =>
-            s
-              .transition(t)
-              .attr('d', (l) => {
-                const p = target(l.target);
-                return linkPath(p, p);
-              })
-              .remove(),
-          ),
+            .transition(t).delay((l) => delay(l.target)).duration(dur).ease(d3.easeCubicOut)
+            .attr('d', (l) => linkPath(l.source, l.target));
+          return groups;
+        },
+        (update) => {
+          update.selectAll('path').data((link) => [link, link])
+            .transition(t).attr('d', (l) => linkPath(l.source, l.target));
+          return update;
+        },
+        (exit) => {
+          const shrink = exit.transition(t);
+          shrink.selectAll('path').attr('d', (l) => {
+            const p = target(l.target);
+            return linkPath(p, p);
+          });
+          shrink.remove();
+        },
       );
+    styleLink(connections.select('.tree-link'));
+    connections.select('.tree-link-flow')
+      .classed('adopted', (l) => l.target.data.member?.lineageLinkType === 'adopted')
+      .style('animation-delay', (l) => `${-(l.target.depth * 0.8 % 6)}s`);
 
     // Nodes
     g.select('.nodes')
@@ -296,7 +308,7 @@ const FamilyTree = forwardRef(function FamilyTree(
       .classed('highlight', (d) => d.data.id === highlightId)
       .classed('on-path', (d) => onPath.has(d.data.id) || d.data.spouses?.some((s) => onPath.has(s.member.id)))
       .classed('dimmed', (d) => dimGeneration != null && d.data.member.generation !== dimGeneration && !onPath.has(d.data.id));
-    g.selectAll('path.tree-link')
+    g.selectAll('.tree-link, .tree-link-flow')
       .classed('on-path', (l) => onPath.has(l.source.data.id) && onPath.has(l.target.data.id))
       .classed('dimmed', (l) => dimGeneration != null && l.target.data.member.generation !== dimGeneration
         && !(onPath.has(l.source.data.id) && onPath.has(l.target.data.id)));
