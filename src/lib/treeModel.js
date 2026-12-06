@@ -109,13 +109,13 @@ export function buildHierarchy(index, { rootId = null, collapsed = new Set(), ma
 }
 
 /** Tìm kiếm cục bộ không dấu */
-export function searchIndex(index, q, limit = 12) {
+export function searchIndex(index, q, limit = 12, filter = () => true) {
   const s = stripDiacritics(q).trim();
   if (!s) return [];
   const words = s.split(/\s+/);
   const res = [];
   for (const m of index.byId.values()) {
-    if (words.every((w) => m._search.includes(w))) {
+    if (words.every((w) => m._search.includes(w)) && filter(m)) {
       const score = (m._search.startsWith(s) ? 0 : 1) + (m.isLineage ? 0 : 0.5);
       res.push({ m, score });
     }

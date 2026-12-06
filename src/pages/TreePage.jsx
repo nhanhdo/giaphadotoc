@@ -129,6 +129,7 @@ export default function TreePage({ request, visible = true }) {
         pathIds={pathIds}
         dimGeneration={dimGeneration}
         onSelect={setSelectedId}
+        onJumpToSpouse={(id) => { setSelectedId(id); reveal([id], id); }}
         onToggle={toggle}
         showMap={showMap}
       />

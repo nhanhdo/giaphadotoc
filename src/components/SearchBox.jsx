@@ -7,11 +7,11 @@ import { lifeSpan } from '../lib/format.js';
  * Ô tìm kiếm nhanh theo tên (không dấu), dùng chỉ mục cục bộ.
  * variant: 'header' (nền tối, bo tròn) | 'default'
  */
-export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên, tên tự, tên hiệu…', className = '', autoFocus, id, variant = 'default' }) {
+export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên, tên tự, tên hiệu…', className = '', autoFocus, id, filter, variant = 'default' }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const results = useMemo(() => (index ? searchIndex(index, q) : []), [index, q]);
+  const results = useMemo(() => (index ? searchIndex(index, q, 12, filter) : []), [index, q, filter]);
   const boxRef = useRef(null);
 
   // d3-zoom chặn mousedown nên input không mất focus khi bấm vào cây -> tự đóng khi bấm ra ngoài
@@ -59,7 +59,10 @@ export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') setActive((a) => Math.min(a + 1, results.length - 1));
           else if (e.key === 'ArrowUp') setActive((a) => Math.max(a - 1, 0));
-          else if (e.key === 'Enter' && results[active]) pick(results[active]);
+          else if (e.key === 'Enter' && open && results[active]) {
+            e.preventDefault();
+            pick(results[active]);
+          }
           else if (e.key === 'Escape') {
             setOpen(false);
             e.currentTarget.blur();

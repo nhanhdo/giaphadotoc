@@ -4,6 +4,9 @@ import { canChiYear, lunarToSolar, parseISO, solarToLunar, toISO } from '@shared
 import { api } from '../api.js';
 import { Button, ErrorBox, Field, Modal, inputCls } from './ui.jsx';
 import DateInputVN from './DateInputVN.jsx';
+import { useApp } from '../context.js';
+import { ancestorsOf } from '../lib/treeModel.js';
+import SearchBox from './SearchBox.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
 
 const TEXT_FIELDS = ['fullName', 'courtesyName', 'penName', 'posthumousName', 'commonName', 'hometown', 'occupation', 'burialPlace', 'biography', 'note'];
@@ -116,6 +119,10 @@ function DateBlock({ prefix, label, f, set }) {
  * target: thành viên đang thao tác (chi tiết từ API /members/:id)
  */
 export default function MemberFormModal({ mode, target, onClose, onSaved }) {
+  const { index } = useApp();
+  const [linkExisting, setLinkExisting] = useState(false);
+  const [existingSpouse, setExistingSpouse] = useState(null);
+  const linkingSpouse = mode === 'spouse' && linkExisting;
   const [suggestType, setSuggestType] = useState('update_member');
   const effective = mode === 'suggest' ? { update_member: 'edit', add_child: 'child', add_spouse: 'spouse', other: 'other' }[suggestType] : mode;
 
@@ -134,6 +141,19 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
   const set = (patch) => setF((s) => ({ ...s, ...patch }));
 
   const spouses = target?.spouses ?? [];
+  const canPickSpouse = (person) =>
+    person.id !== target.id && person.gender !== target.gender &&
+    !spouses.some((spouse) => spouse.id === person.id) &&
+    !index.spousesOf.get(target.id)?.some(({ member }) => member.id === person.id);
+  const sharedLineage = linkingSpouse && existingSpouse?.isLineage && target?.isLineage && index
+    ? (() => {
+        const paths = [target, existingSpouse].map((person) => [person.id, ...ancestorsOf(index, person.id)]);
+        const ancestor = paths[0].find((id) => paths[1].includes(id));
+        return ancestor == null ? null : paths.map((path) =>
+          path.slice(0, path.indexOf(ancestor) + 1).map((id) => index.byId.get(id)?.fullName).join(' → '),
+        );
+      })()
+    : null;
   const [otherParentId, setOtherParentId] = useState(spouses.find((s) => s.marriageStatus === 'married')?.id ?? spouses[0]?.id ?? '');
   const [relationType, setRelationType] = useState('biological');
   const [marriage, setMarriage] = useState({ wifeRank: '', marriageOrder: '', status: 'married', startYear: '' });
@@ -153,14 +173,14 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || (linkingSpouse && !existingSpouse)) return;
     submitting.current = true;
     setBusy(true);
     setError(null);
     try {
       const member = toPayload(f, effective === 'edit' ? target : null);
       const childBody = { member, otherParentId: otherParentId ? Number(otherParentId) : null, relationType };
-      const spouseBody = { member, marriage: marriagePayload() };
+      const spouseBody = { ...(linkingSpouse ? { existingMemberId: existingSpouse.id } : { member }), marriage: marriagePayload() };
       if (mode === 'suggest') {
         const payload =
           suggestType === 'update_member' ? { changes: member } : suggestType === 'add_child' ? childBody : suggestType === 'add_spouse' ? spouseBody : { text: otherText };
@@ -201,7 +221,7 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button variant={['root', 'child', 'parent', 'spouse'].includes(mode) ? 'add' : 'primary'} type="submit" form="member-form" disabled={busy}>
+          <Button variant={['root', 'child', 'parent', 'spouse'].includes(mode) ? 'add' : 'primary'} type="submit" form="member-form" disabled={busy || (linkingSpouse && !existingSpouse)}>
             {busy ? (
               <LoadingSpinner variant="inline" label={mode === 'suggest' ? 'Đang gửi…' : 'Đang lưu…'} />
             ) : mode === 'suggest' ? (
@@ -265,6 +285,36 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
               </div>
             )}
 
+            {mode === 'spouse' && (
+              <div>
+                <Field label="Hồ sơ vợ/chồng">
+                  <select className={inputCls} value={linkExisting ? 'existing' : 'new'} onChange={(e) => setLinkExisting(e.target.value === 'existing')}>
+                  <option value="new">Tạo hồ sơ mới</option>
+                  <option value="existing">Chọn người đã có trong gia phả</option>
+                  </select>
+                </Field>
+                {linkingSpouse && (existingSpouse ? (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink">{existingSpouse.fullName} · Đời {existingSpouse.generation}</span>
+                    <Button type="button" variant="secondary" onClick={() => setExistingSpouse(null)}>Chọn lại</Button>
+                  </div>
+                ) : (
+                  <SearchBox index={index} filter={canPickSpouse} className="mt-2" placeholder="Tìm tên người đã có trong gia phả…" onPick={setExistingSpouse} />
+                ))}
+                {linkingSpouse && (
+                  <p className="mt-2 text-sm text-muted">
+                    Hệ thống kiểm tra quan hệ huyết thống đã ghi nhận bên nội và bên ngoại khi lưu.
+                  </p>
+                )}
+                {sharedLineage && (
+                  <div className="mt-2 space-y-1 rounded-lg border border-line bg-paper p-3 text-sm text-ink">
+                    <p className="font-semibold">Đường đến tổ tiên chung trên cây chính</p>
+                    {sharedLineage.map((line) => <p key={line}>{line}</p>)}
+                  </div>
+                )}
+              </div>
+            )}
+
             {effective === 'spouse' && (
               <div className="grid grid-cols-2 gap-3 rounded-lg bg-stone-50 p-3 sm:grid-cols-4">
                 <Field label="Thứ bậc vợ" hint="1 = vợ cả, 2 = vợ hai…">
@@ -287,52 +337,56 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Field label="Họ và tên *" className="sm:col-span-2">
-                <input required className={inputCls} value={f.fullName ?? ''} onChange={(e) => set({ fullName: e.target.value })} />
-              </Field>
-              <Field label="Giới tính">
-                <select className={inputCls} value={f.gender} onChange={(e) => set({ gender: e.target.value })} disabled={effective === 'spouse'}>
-                  <option value="male">Nam</option>
-                  <option value="female">Nữ</option>
-                </select>
-              </Field>
-              <Field label="Con thứ" hint="quyết định vai anh/em">
-                <input type="number" min={1} className={inputCls} value={f.birthOrder ?? ''} onChange={(e) => set({ birthOrder: e.target.value })} placeholder="tự động" />
-              </Field>
-              {(mode === 'root' || (effective === 'edit' && !target?.lineageParentId)) && (
-                <Field label="Đời thứ">
-                  <input type="number" min={1} className={inputCls} value={f.generation ?? 1} onChange={(e) => set({ generation: e.target.value })} />
+            {!linkingSpouse && (
+              <>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <Field label="Họ và tên *" className="sm:col-span-2">
+                    <input required className={inputCls} value={f.fullName ?? ''} onChange={(e) => set({ fullName: e.target.value })} />
+                  </Field>
+                  <Field label="Giới tính">
+                    <select className={inputCls} value={f.gender} onChange={(e) => set({ gender: e.target.value })} disabled={effective === 'spouse'}>
+                      <option value="male">Nam</option>
+                      <option value="female">Nữ</option>
+                    </select>
+                  </Field>
+                  <Field label="Con thứ" hint="quyết định vai anh/em">
+                    <input type="number" min={1} className={inputCls} value={f.birthOrder ?? ''} onChange={(e) => set({ birthOrder: e.target.value })} placeholder="tự động" />
+                  </Field>
+                  {(mode === 'root' || (effective === 'edit' && !target?.lineageParentId)) && (
+                    <Field label="Đời thứ">
+                      <input type="number" min={1} className={inputCls} value={f.generation ?? 1} onChange={(e) => set({ generation: e.target.value })} />
+                    </Field>
+                  )}
+                </div>
+
+                <OtherNames f={f} set={set} />
+
+                <DateBlock prefix="birth" label="Ngày sinh" f={f} set={set} />
+
+                <Switch checked={!f.isAlive} onChange={(dead) => set({ isAlive: !dead })} label="Đã mất" hint="Bật để nhập ngày mất – ngày giỗ được tính theo Âm lịch" />
+                {!f.isAlive && <DateBlock prefix="death" label="Ngày mất (ngày giỗ tính theo Âm lịch)" f={f} set={set} />}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field label="Quê quán">
+                    <input className={inputCls} value={f.hometown ?? ''} onChange={(e) => set({ hometown: e.target.value })} />
+                  </Field>
+                  <Field label="Nghề nghiệp / Chức tước">
+                    <input className={inputCls} value={f.occupation ?? ''} onChange={(e) => set({ occupation: e.target.value })} />
+                  </Field>
+                  {!f.isAlive && (
+                    <Field label="Nơi an táng" className="sm:col-span-2">
+                      <input className={inputCls} value={f.burialPlace ?? ''} onChange={(e) => set({ burialPlace: e.target.value })} />
+                    </Field>
+                  )}
+                </div>
+                <Field label="Tiểu sử / Công trạng">
+                  <textarea rows={4} className={inputCls} value={f.biography ?? ''} onChange={(e) => set({ biography: e.target.value })} />
                 </Field>
-              )}
-            </div>
-
-            <OtherNames f={f} set={set} />
-
-            <DateBlock prefix="birth" label="Ngày sinh" f={f} set={set} />
-
-            <Switch checked={!f.isAlive} onChange={(dead) => set({ isAlive: !dead })} label="Đã mất" hint="Bật để nhập ngày mất – ngày giỗ được tính theo Âm lịch" />
-            {!f.isAlive && <DateBlock prefix="death" label="Ngày mất (ngày giỗ tính theo Âm lịch)" f={f} set={set} />}
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Quê quán">
-                <input className={inputCls} value={f.hometown ?? ''} onChange={(e) => set({ hometown: e.target.value })} />
-              </Field>
-              <Field label="Nghề nghiệp / Chức tước">
-                <input className={inputCls} value={f.occupation ?? ''} onChange={(e) => set({ occupation: e.target.value })} />
-              </Field>
-              {!f.isAlive && (
-                <Field label="Nơi an táng" className="sm:col-span-2">
-                  <input className={inputCls} value={f.burialPlace ?? ''} onChange={(e) => set({ burialPlace: e.target.value })} />
+                <Field label="Ghi chú">
+                  <input className={inputCls} value={f.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
                 </Field>
-              )}
-            </div>
-            <Field label="Tiểu sử / Công trạng">
-              <textarea rows={4} className={inputCls} value={f.biography ?? ''} onChange={(e) => set({ biography: e.target.value })} />
-            </Field>
-            <Field label="Ghi chú">
-              <input className={inputCls} value={f.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
-            </Field>
+              </>
+            )}
           </>
         )}
       </form>

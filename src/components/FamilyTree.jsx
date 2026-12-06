@@ -16,7 +16,7 @@ const FLOW_SPEED_MULTIPLIER = 6;
  * React quản lý state; D3 quản lý DOM bên trong <svg>.
  */
 const FamilyTree = forwardRef(function FamilyTree(
-  { index, collapsed, rootId, maxGeneration, selectedId, highlightId, pathIds, dimGeneration, onSelect, onToggle, showMap },
+  { index, collapsed, rootId, maxGeneration, selectedId, highlightId, pathIds, dimGeneration, onSelect, onToggle, onJumpToSpouse, showMap },
   ref,
 ) {
   const svgRef = useRef(null);
@@ -29,7 +29,7 @@ const FamilyTree = forwardRef(function FamilyTree(
   const rootRef = useRef(null);
   const firstRender = useRef(true);
   const cb = useRef({});
-  cb.current = { onSelect, onToggle };
+  cb.current = { onSelect, onToggle, onJumpToSpouse };
 
   const rowsRef = useRef([]);
   const labelsRef = useRef(null);
@@ -307,6 +307,27 @@ const FamilyTree = forwardRef(function FamilyTree(
         const sel = d3.select(this);
         sel.selectAll('*').remove();
         drawCard(sel, d, { interactive: true });
+        const spouse = d.data.spouses.find(({ member }) => member.isLineage)?.member;
+        if (!spouse) return;
+        const label = `Xem ${spouse.fullName} ở nhánh của họ`;
+        const jump = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          cb.current.onJumpToSpouse?.(spouse.id);
+        };
+        const link = sel.append('g')
+          .attr('class', 'spouse-jump')
+          .attr('transform', `translate(${NODE_W / 2},0)`)
+          .attr('tabindex', 0)
+          .attr('role', 'button')
+          .attr('aria-label', label)
+          .on('click', jump)
+          .on('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') jump(event);
+          });
+        link.append('title').text(label);
+        link.append('circle').attr('r', 13);
+        link.append('path').attr('d', 'M-4,4 L4,-4 M-3,-4 H4 V3');
       });
 
     const pulseEnd = Math.min(0.65, stagger * 0.92) / flowPeriod * 100;
@@ -342,9 +363,9 @@ const FamilyTree = forwardRef(function FamilyTree(
     const onPath = new Set(pathIds ?? (selectedNode == null ? [] : [selectedNode, ...ancestorsOf(index, selectedNode)]));
     const g = gRef.current;
     g.selectAll('g.tree-node')
-      .classed('selected', (d) => d.data.id === selectedId || d.data.spouses?.some((s) => s.member.id === selectedId))
+      .classed('selected', (d) => d.data.id === selectedNode)
       .classed('highlight', (d) => d.data.id === highlightId)
-      .classed('on-path', (d) => onPath.has(d.data.id) || d.data.spouses?.some((s) => onPath.has(s.member.id)))
+      .classed('on-path', (d) => onPath.has(d.data.id) || d.data.spouses?.some((s) => !s.member.isLineage && onPath.has(s.member.id)))
       .classed('dimmed', (d) => dimGeneration != null && d.data.member.generation !== dimGeneration && !onPath.has(d.data.id));
     g.selectAll('.tree-link, .tree-link-flow')
       .classed('on-path', (l) => onPath.has(l.source.data.id) && onPath.has(l.target.data.id))

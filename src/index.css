@@ -1003,3 +1003,22 @@ input::-ms-clear {
     filter: drop-shadow(0 0 6px rgb(112 237 173 / 0.5));
   }
 }
+
+.tree-svg .spouse-jump {
+  cursor: pointer;
+}
+.tree-svg .spouse-jump circle {
+  fill: var(--color-surface);
+  stroke: var(--color-accent-600);
+  stroke-width: 1.5px;
+}
+.tree-svg .spouse-jump path {
+  fill: none;
+  stroke: var(--color-accent-600);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tree-svg .spouse-jump:is(:hover, :focus-visible) circle {
+  stroke-width: 3px;
+}
