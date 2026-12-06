@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { KeyRound, Link2, Lock, Pencil, Plus, Search, ShieldCheck, Unlock, UserPlus, Wand2, X } from 'lucide-react';
+import { KeyRound, Link2, Lock, Pencil, Plus, Search, ShieldCheck, Trash2, Unlock, UserPlus, Wand2, X } from 'lucide-react';
 import { api } from '../api.js';
 import { ROLE_LABEL, useApp } from '../context.js';
 import { Badge, Button, ErrorBox, Field, Modal, inputCls, PageHeading } from '../components/ui.jsx';
@@ -27,6 +27,9 @@ export default function AccountsPage() {
   const [q, setQ] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [editing, setEditing] = useState(null); // {} = tạo mới, user = sửa
+  const [deleting, setDeleting] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
   const loading = !users && !error;
 
   const load = useCallback(() => {
@@ -51,6 +54,36 @@ export default function AccountsPage() {
       window.alert(e.message);
     }
   };
+
+  const confirmDelete = async () => {
+    if (!deleting || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await api.deleteUser(deleting.id);
+      setUsers((current) => current.filter((user) => user.id !== deleting.id));
+      setDeleting(null);
+    } catch (err) {
+      setDeleteError(err);
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const deleteButton = (user) => user.id !== app.user.id && (
+    <button
+      type="button"
+      className="button-delete rounded-lg p-2"
+      title="Xóa tài khoản"
+      aria-label={`Xóa tài khoản @${user.username}`}
+      onClick={() => {
+        setDeleteError(null);
+        setDeleting(user);
+      }}
+    >
+      <Trash2 size={16} />
+    </button>
+  );
 
   const counts = useMemo(() => {
     const c = { all: users?.length ?? 0 };
@@ -130,6 +163,7 @@ export default function AccountsPage() {
                     <div className="flex shrink-0 gap-0.5">
                       <IconBtn icon={Pencil} title="Sửa" onClick={() => setEditing(u)} />
                       {u.id !== app.user.id && <IconBtn icon={u.isActive ? Lock : Unlock} title={u.isActive ? 'Khóa tài khoản' : 'Mở khóa'} onClick={() => toggleActive(u)} />}
+                      {deleteButton(u)}
                     </div>
                   </div>
                   <div className="mt-3 space-y-1 border-t border-line pt-3 text-xs text-muted">
@@ -205,6 +239,7 @@ export default function AccountsPage() {
                         {u.id !== app.user.id && (
                           <IconBtn icon={u.isActive ? Lock : Unlock} title={u.isActive ? 'Khóa tài khoản' : 'Mở khóa'} onClick={() => toggleActive(u)} />
                         )}
+                        {deleteButton(u)}
                       </div>
                     </td>
                   </tr>
@@ -222,6 +257,29 @@ export default function AccountsPage() {
           </div>
         </div>
       </div>
+
+      {deleting && (
+        <Modal
+          title="Xóa tài khoản"
+          icon={<Trash2 size={18} />}
+          width="max-w-md"
+          onClose={() => { if (!deleteBusy) setDeleting(null); }}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setDeleting(null)} disabled={deleteBusy}>Hủy</Button>
+              <Button variant="danger" onClick={confirmDelete} disabled={deleteBusy}>
+                {deleteBusy ? <LoadingSpinner variant="inline" label="Đang xóa…" /> : 'Xóa tài khoản'}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-ink">
+            Xóa tài khoản <strong>@{deleting.username}</strong> và thu hồi quyền đăng nhập?
+            Hồ sơ gia phả và lịch sử đề xuất vẫn được lưu.
+          </p>
+          <ErrorBox error={deleteError} />
+        </Modal>
+      )}
 
       {editing && (
         <UserFormModal

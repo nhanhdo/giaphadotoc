@@ -75,6 +75,7 @@ export const api = {
 
   users: () => request('GET', '/users'),
   createUser: (body) => request('POST', '/users', body),
+  deleteUser: (id) => request('DELETE', `/users/${id}`),
   updateUser: (id, body) => request('PATCH', `/users/${id}`, body),
   health: () => request('GET', '/health'),
 
