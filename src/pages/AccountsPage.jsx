@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { KeyRound, Link2, Loader2, Lock, Pencil, Plus, Search, ShieldCheck, Unlock, UserPlus, Wand2, X } from 'lucide-react';
+import { KeyRound, Link2, Lock, Pencil, Plus, Search, ShieldCheck, Unlock, UserPlus, Wand2, X } from 'lucide-react';
 import { api } from '../api.js';
 import { ROLE_LABEL, useApp } from '../context.js';
 import { Badge, Button, ErrorBox, Field, Modal, inputCls, PageHeading } from '../components/ui.jsx';
 import SearchBox from '../components/SearchBox.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 const ROLE_INFO = {
   admin: { color: 'amber', desc: 'Toàn quyền, quản lý tài khoản' },
@@ -26,6 +27,7 @@ export default function AccountsPage() {
   const [q, setQ] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [editing, setEditing] = useState(null); // {} = tạo mới, user = sửa
+  const loading = !users && !error;
 
   const load = useCallback(() => {
     api.users().then(setUsers).catch(setError);
@@ -98,9 +100,9 @@ export default function AccountsPage() {
             </div>
           </div>
           <ErrorBox error={error} />
-          {!users && !error && <Loader2 className="mx-auto my-10 animate-spin text-accent-500" />}
-          {users && (
-            <>
+          {loading && <LoadingSpinner className="min-h-32" label="Đang tải tài khoản…" />}
+          <div aria-busy={loading}>
+            {users && <>
             <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-4 xl:hidden">
               {filtered.map((u) => (
                 <div key={u.id} className={`rounded-2xl border border-line bg-surface p-4 ${u.isActive ? '' : 'opacity-60'}`}>
@@ -216,8 +218,8 @@ export default function AccountsPage() {
                 )}
               </tbody>
             </table>
-            </>
-          )}
+            </>}
+          </div>
         </div>
       </div>
 
@@ -259,6 +261,7 @@ function UserFormModal({ user, isSelf, index, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -312,12 +315,14 @@ function UserFormModal({ user, isSelf, index, onClose, onSaved }) {
             Hủy
           </Button>
           <Button variant={user ? 'primary' : 'add'} type="submit" form="user-form" disabled={busy}>
-            {busy && <Loader2 size={14} className="animate-spin" />} {user ? 'Lưu thay đổi' : 'Tạo tài khoản'}
+            {busy
+              ? <LoadingSpinner variant="inline" label={user ? 'Đang lưu…' : 'Đang tạo tài khoản…'} />
+              : user ? 'Lưu thay đổi' : 'Tạo tài khoản'}
           </Button>
         </>
       }
     >
-      <form id="user-form" onSubmit={submit} className="space-y-4">
+      <form id="user-form" aria-busy={busy} onSubmit={submit} className="space-y-4">
         <ErrorBox error={error} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Tên đăng nhập" hint={user ? 'Không thể đổi' : 'Tối thiểu 3 ký tự, không dấu'}>

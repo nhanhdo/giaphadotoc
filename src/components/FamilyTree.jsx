@@ -8,6 +8,7 @@ import {
 const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
+const TOGGLE_GLOW_PERIOD = 5;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
@@ -233,10 +234,11 @@ const FamilyTree = forwardRef(function FamilyTree(
     styleLink(connections.select('.tree-link'));
     connections.select('.tree-link-flow')
       .classed('adopted', (l) => l.target.data.member?.lineageLinkType === 'adopted')
-      .style('animation-delay', (l) => `${-(l.target.depth * 0.8 % 6)}s`);
+      .style('--flow-delay', (l) => `${-(l.target.depth * 0.8 % 6)}s`)
+      .style('--rainbow-delay', (_, i) => `${-(i % 7) * 3}s`);
 
     // Nodes
-    g.select('.nodes')
+    const cards = g.select('.nodes')
       .selectAll('g.tree-node')
       .data(nodes, (d) => d.data.id)
       .join(
@@ -284,6 +286,15 @@ const FamilyTree = forwardRef(function FamilyTree(
         sel.selectAll('*').remove();
         drawCard(sel, d, { interactive: true });
       });
+
+    const toggles = cards.select('.toggle-btn').nodes();
+    const slot = TOGGLE_GLOW_PERIOD / Math.max(1, toggles.length);
+    const pulseEnd = Math.min(0.6, slot * 0.85) / TOGGLE_GLOW_PERIOD * 100;
+    toggles.forEach((button, i) => {
+      button.style.setProperty('--toggle-glow-delay', `${i * slot}s`);
+      button.style.setProperty('--toggle-glow-peak', `${pulseEnd * 0.45}%`);
+      button.style.setProperty('--toggle-glow-end', `${pulseEnd}%`);
+    });
 
     posRef.current = new Map(nodes.map((d) => [d.data.id, { x: d.x, y: d.y }]));
 

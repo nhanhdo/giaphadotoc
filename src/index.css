@@ -959,17 +959,35 @@ input::-ms-clear {
     stroke-width: 2.2px;
     stroke-linecap: round;
     stroke-dasharray: 12 308;
-    opacity: 0.82;
+    opacity: 0.78;
     pointer-events: none;
-    animation: tree-link-flow 6s linear infinite;
+    animation:
+      tree-link-flow 6s linear var(--flow-delay, 0s) infinite,
+      tree-link-rainbow 21s linear var(--rainbow-delay, 0s) infinite;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
-    stroke: #bce8cd;
+    opacity: 1;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.dimmed:not(.adopted) {
     display: none;
   }
+  [data-theme='dark'] .tree-svg .toggle-btn .toggle-bg {
+    animation: tree-toggle-glow 5s linear(0, 1 var(--toggle-glow-peak), 0 var(--toggle-glow-end), 0) var(--toggle-glow-delay) infinite;
+  }
 }
 @keyframes tree-link-flow {
   to { stroke-dashoffset: -320; }
+}
+@keyframes tree-link-rainbow {
+  0%, 100% { stroke: #eba4a7; }
+  14.286% { stroke: #edbc9b; }
+  28.571% { stroke: #efdd9e; }
+  42.857% { stroke: #b0dcb5; }
+  57.143% { stroke: #a3d2e8; }
+  71.429% { stroke: #adb9ed; }
+  85.714% { stroke: #d0aedf; }
+}
+@keyframes tree-toggle-glow {
+  from { filter: drop-shadow(0 0 0 rgb(255 223 174 / 0)); }
+  to { filter: drop-shadow(0 0 5px rgb(255 223 174 / 0.75)); }
 }
