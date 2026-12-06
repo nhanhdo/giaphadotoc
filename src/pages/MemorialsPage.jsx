@@ -4,7 +4,7 @@ import { api, API_BASE } from '../api.js';
 import { useApp } from '../context.js';
 import { fmtSolar } from '../lib/format.js';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
-import { Button } from '../components/ui.jsx';
+import { Button, PageHeading } from '../components/ui.jsx';
 import { Card, Empty } from './DashboardPage.jsx';
 
 const RANGES = [
@@ -45,26 +45,24 @@ export default function MemorialsPage() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="stagger mx-auto max-w-[1400px] p-4 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-end gap-4">
-          <div className="flex-1">
-            <h1 className="font-serif text-2xl font-bold text-ink">Lịch ngày giỗ</h1>
-            <p className="mt-1 text-sm text-muted">
-              Ngày mất Âm lịch được tự động quy đổi sang Dương lịch của năm nay.
-              {data?.todayLunar && ` Hôm nay nhằm ngày ${data.todayLunar.text} Âm lịch.`}
-            </p>
-          </div>
+        <PageHeading className="mb-5"
+          icon={CalendarHeart}
+          title="Lịch ngày giỗ"
+          description={`Ngày mất Âm lịch được quy đổi sang Dương lịch của năm nay.${data?.todayLunar ? ` Hôm nay nhằm ngày ${data.todayLunar.text} Âm lịch.` : ''}`}
+        >
           <div className="flex w-full rounded-xl border border-line bg-white p-1 text-sm shadow-sm sm:w-auto">
             {RANGES.map(([d, l]) => (
               <button
                 key={d}
                 onClick={() => setDays(d)}
-                className={`flex-1 rounded-lg px-3.5 py-1.5 font-medium whitespace-nowrap transition sm:flex-none ${days === d ? 'bg-lacquer-500 text-white shadow-sm' : 'text-muted hover:text-ink'}`}
+                aria-pressed={days === d}
+                className={`flex-1 rounded-lg px-3.5 py-1.5 font-medium whitespace-nowrap transition sm:flex-none ${days === d ? 'route-action-selected shadow-sm' : 'text-muted hover:text-ink'}`}
               >
                 {l}
               </button>
             ))}
           </div>
-        </div>
+        </PageHeading>
 
         <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
           <Card icon={CalendarHeart} title={`Ngày giỗ trong ${RANGES.find((r) => r[0] === days)[1]} tới`} count={data?.items?.length}>

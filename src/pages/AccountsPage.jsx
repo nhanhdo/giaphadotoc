@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { KeyRound, Link2, Loader2, Lock, Pencil, Plus, Search, ShieldCheck, Unlock, UserPlus, Wand2, X } from 'lucide-react';
 import { api } from '../api.js';
 import { ROLE_LABEL, useApp } from '../context.js';
-import { Badge, Button, ErrorBox, Field, Modal, inputCls } from '../components/ui.jsx';
+import { Badge, Button, ErrorBox, Field, Modal, inputCls, PageHeading } from '../components/ui.jsx';
 import SearchBox from '../components/SearchBox.jsx';
 
 const ROLE_INFO = {
@@ -59,15 +59,15 @@ export default function AccountsPage() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="stagger mx-auto max-w-[1400px] p-4 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-end gap-4">
-          <div className="flex-1">
-            <h1 className="font-serif text-2xl font-bold text-ink">Quản lý tài khoản</h1>
-            <p className="mt-1 text-sm text-muted">Cấp tài khoản cho con cháu trong họ, phân quyền và liên kết tài khoản với người trên cây gia phả.</p>
-          </div>
+        <PageHeading className="mb-5"
+          icon={ShieldCheck}
+          title="Quản lý tài khoản"
+          description="Cấp tài khoản cho con cháu trong họ, phân quyền và liên kết tài khoản với người trên cây gia phả."
+        >
           <Button onClick={() => setEditing({})} className="w-full sm:w-auto">
             <UserPlus size={16} /> Tạo tài khoản
           </Button>
-        </div>
+        </PageHeading>
 
         <div className="stagger mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
@@ -79,8 +79,9 @@ export default function AccountsPage() {
             <button
               key={role}
               onClick={() => setRoleFilter(role)}
+              aria-pressed={roleFilter === role}
               className={`lift rounded-2xl border p-4 text-left ${
-                roleFilter === role ? 'border-lacquer-300 bg-lacquer-50 shadow-sm' : 'border-line bg-white hover:border-lacquer-200'
+                roleFilter === role ? 'route-chip shadow-sm' : 'border-line bg-white hover:border-lacquer-200'
               }`}
             >
               <p className="text-xs font-medium text-muted">{label}</p>
@@ -147,7 +148,7 @@ export default function AccountsPage() {
               {!filtered.length && <p className="col-span-full py-8 text-center text-sm text-muted">Không có tài khoản phù hợp</p>}
             </div>
             <table className="hidden w-full text-sm xl:table">
-              <thead className="bg-paper text-left text-xs font-semibold whitespace-nowrap text-muted">
+              <thead className="route-panel text-left text-xs font-semibold whitespace-nowrap">
                 <tr>
                   <th className="px-5 py-3">Tài khoản</th>
                   <th className="px-5 py-3">Vai trò</th>

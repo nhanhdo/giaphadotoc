@@ -13,15 +13,15 @@ import ChangePasswordModal from './ChangePasswordModal.jsx';
 
 export const NAV = [
   { path: '/', label: 'Tổng quan', short: 'Tổng quan', icon: LayoutDashboard },
-  { path: '/tree', label: 'Cây gia phả', short: 'Cây', icon: Network },
-  { path: '/members', label: 'Thành viên', short: 'Thành viên', icon: Users },
-  { path: '/branches', label: 'Chi / Nhánh', icon: GitBranch },
-  { path: '/memorials', label: 'Ngày giỗ', short: 'Ngày giỗ', icon: Flower2 },
-  { path: '/kinship', label: 'Tính xưng hô', icon: GitCompare },
+  { path: '/tree', tone: 'jade', label: 'Cây gia phả', short: 'Cây', icon: Network },
+  { path: '/members', tone: 'blue', label: 'Thành viên', short: 'Thành viên', icon: Users },
+  { path: '/branches', tone: 'jade', label: 'Chi / Nhánh', icon: GitBranch },
+  { path: '/memorials', tone: 'rose', label: 'Ngày giỗ', short: 'Ngày giỗ', icon: Flower2 },
+  { path: '/kinship', tone: 'plum', label: 'Tính xưng hô', icon: GitCompare },
   { action: 'export', label: 'Xuất bản in', icon: Printer },
-  { path: '/suggestions', label: 'Đề xuất chỉnh sửa', icon: Inbox, badgeKey: 'pending' },
+  { path: '/suggestions', tone: 'blue', label: 'Đề xuất chỉnh sửa', icon: Inbox, badgeKey: 'pending' },
   { divider: true, perm: 'user:manage', label: 'Quản trị' },
-  { path: '/accounts', label: 'Quản lý tài khoản', icon: ShieldCheck, perm: 'user:manage' },
+  { path: '/accounts', tone: 'plum', label: 'Quản lý tài khoản', icon: ShieldCheck, perm: 'user:manage' },
 ];
 const BOTTOM_NAV = NAV.filter((n) => n.short);
 
@@ -101,7 +101,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="app-palette flex h-full flex-col" data-tone={currentItem.tone}>
       {/* ===== Topbar ===== */}
       <header className="relative z-40 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-white/95 pr-2 backdrop-blur sm:h-16 sm:pr-4">
         {!isDesktop && (
@@ -132,9 +132,9 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
 
         <div
           key={route}
-          className="page-enter ml-2 hidden shrink-0 items-center gap-2 rounded-full border border-lacquer-200 bg-lacquer-50 px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-lacquer-800 xl:flex"
+          className="page-enter ml-2 hidden shrink-0 items-center gap-2 route-chip rounded-full border px-4 py-1.5 text-sm font-semibold whitespace-nowrap xl:flex"
         >
-          <CurrentIcon size={16} className="text-lacquer-600" /> {currentItem.label}
+          <CurrentIcon size={16} aria-hidden="true" /> {currentItem.label}
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -259,7 +259,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
         )}
 
         {/* ===== Nội dung ===== */}
-        <main className="pb-bottom-nav relative min-w-0 flex-1 overflow-hidden bg-paper">{children}</main>
+        <main className="pb-bottom-nav relative min-w-0 flex-1 overflow-hidden page-surface">{children}</main>
       </div>
 
       {/* ===== Ngăn kéo menu (mobile / tablet) ===== */}
@@ -316,10 +316,10 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
                 key={n.path}
                 onClick={() => navigate(n.path)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium transition active:scale-95 ${active ? 'text-lacquer-700' : 'text-muted'}`}
+                className={`relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium transition active:scale-95 ${active ? 'route-ink' : 'text-muted'}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-300 ${active ? 'bg-lacquer-100' : ''}`}>
-                  <Icon size={19} className={active ? 'text-lacquer-600' : ''} />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-300 ${active ? 'route-panel' : ''}`}>
+                  <Icon size={19} className={active ? 'route-ink' : ''} />
                 </span>
                 {n.short}
               </button>
@@ -380,10 +380,10 @@ function SidebarNav({ items, route, collapsed, pendingCount, onExport }) {
     <nav ref={navRef} className={`relative flex-1 space-y-1 px-3 py-4 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`}>
       {pill && (
         <span
-          className="pointer-events-none absolute inset-x-3 rounded-xl bg-lacquer-50 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-none absolute inset-x-3 rounded-xl route-panel transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ top: pill.top, height: pill.height }}
         >
-          <span className="absolute top-2 bottom-2 left-0 w-1 rounded-full bg-lacquer-500" />
+          <span className="absolute top-2 bottom-2 left-0 w-1 rounded-full route-indicator" />
         </span>
       )}
       {items.map((n, i) => {
@@ -406,13 +406,13 @@ function SidebarNav({ items, route, collapsed, pendingCount, onExport }) {
             onClick={() => (n.action === 'export' ? onExport() : navigate(n.path))}
             aria-current={active ? 'page' : undefined}
             className={`group relative flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-colors ${
-              active ? 'text-lacquer-800' : 'text-[#5b4e41] hover:bg-paper hover:text-ink'
+              active ? 'route-ink' : 'text-[#5b4e41] hover:bg-paper hover:text-ink'
             }`}
           >
             <Icon
               size={19}
               className={`relative shrink-0 transition-all duration-200 group-hover:scale-110 ${
-                active ? 'text-lacquer-600' : 'text-[#9a8b7a] group-hover:text-lacquer-600'
+                active ? 'route-ink' : 'text-[#9a8b7a] group-hover:text-lacquer-600'
               } ${collapsed ? 'translate-x-[4px]' : ''}`}
             />
             <span className={`relative flex-1 truncate text-left transition-all duration-200 ${collapsed ? 'pointer-events-none -translate-x-1 opacity-0' : ''}`}>

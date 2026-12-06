@@ -56,7 +56,7 @@ export default function DashboardPage({ suggestions }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="@container stagger mx-auto max-w-[1400px] space-y-4 p-4 sm:space-y-5 sm:p-6">
-        <section className="grid items-center gap-4 rounded-[2rem] border border-lacquer-100 bg-[#fffaf1] p-4 shadow-[var(--shadow-soft)] @min-[34rem]:p-6 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:gap-x-6 @min-[64rem]:p-7">
+        <section className="grid items-center gap-4 rounded-[2rem] border dashboard-hero border-lacquer-100 p-4 shadow-[var(--shadow-soft)] @min-[34rem]:p-6 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:gap-x-6 @min-[64rem]:p-7">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[clamp(0.8125rem,0.75rem_+_0.18cqw,0.875rem)] leading-snug font-semibold text-lacquer-800">
               <CalendarHeart size={16} className="shrink-0" aria-hidden="true" />
@@ -192,7 +192,7 @@ const TONES = {
 
 function StatCard({ icon: Icon, label, value, foot, tone }) {
   return (
-    <div className="lift group min-w-0 rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-5">
+    <div className="dashboard-stat lift group min-w-0 rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-5" data-tone={tone}>
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-[13px] font-medium text-muted sm:text-sm">{label}</p>
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl transition sm:h-10 sm:w-10 duration-300 group-hover:scale-110 group-hover:rotate-[-6deg] ${TONES[tone]}`}>

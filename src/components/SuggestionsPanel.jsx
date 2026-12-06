@@ -93,7 +93,8 @@ export default function SuggestionsPanel({ user, onChanged }) {
           <button
             key={v}
             onClick={() => setStatus(v)}
-            className={`shrink-0 rounded-full px-3 py-1 text-xs whitespace-nowrap ${status === v ? 'bg-lacquer-700 text-white' : 'bg-stone-100 text-stone-600'}`}
+            aria-pressed={status === v}
+            className={`min-h-10 shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${status === v ? 'route-action-selected' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`}
           >
             {l}
           </button>

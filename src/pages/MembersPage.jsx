@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Network, Search, UserPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Network, Search, UserPlus, Users } from 'lucide-react';
 import { useApp } from '../context.js';
 import { stripDiacritics, lifeSpan } from '../lib/format.js';
 import { nodeIdFor } from '../lib/treeModel.js';
-import { Badge, Button, inputCls } from '../components/ui.jsx';
+import { Badge, Button, inputCls, PageHeading } from '../components/ui.jsx';
 import MemberDrawer from '../components/MemberDrawer.jsx';
 
 const PAGE_SIZES = [5, 10, 25, 50];
@@ -59,19 +59,17 @@ export default function MembersPage() {
     <div className="relative h-full">
       <div className="h-full overflow-y-auto">
         <div className="stagger mx-auto max-w-[1400px] p-4 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-end gap-4">
-            <div className="flex-1">
-              <h1 className="font-serif text-2xl font-bold text-ink">Thành viên dòng họ</h1>
-              <p className="mt-1 text-sm text-muted">
-                {rows.length} người phù hợp · bấm vào một dòng để xem chi tiết
-              </p>
-            </div>
+          <PageHeading className="mb-5"
+            icon={Users}
+            title="Thành viên dòng họ"
+            description={`${rows.length} người phù hợp · Bấm vào một dòng để xem chi tiết.`}
+          >
             {app.can('member:write') && index.roots.length === 0 && (
               <Button onClick={() => app.openForm('root', null)}>
                 <UserPlus size={16} /> Thêm thủy tổ
               </Button>
             )}
-          </div>
+          </PageHeading>
 
           <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-soft)]">
             <div className="flex flex-wrap items-center gap-2 border-b border-line p-3 sm:p-4">
@@ -150,7 +148,7 @@ export default function MembersPage() {
               {!view.length && <li className="px-5 py-12 text-center text-muted">Không có thành viên phù hợp</li>}
             </ul>
             <table className="hidden w-full text-sm xl:table">
-              <thead className="bg-paper text-left text-xs font-semibold whitespace-nowrap text-muted">
+              <thead className="route-panel text-left text-xs font-semibold whitespace-nowrap">
                 <tr>
                   <th className="px-5 py-3">Họ tên</th>
                   <th className="px-5 py-3">Đời</th>

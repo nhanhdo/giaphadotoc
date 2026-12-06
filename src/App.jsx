@@ -1,3 +1,4 @@
+import { GitCompare, Inbox } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { api, auth } from './api.js';
 import { AppContext } from './context.js';
@@ -10,7 +11,7 @@ import { notifyUpcoming } from './components/MemorialPanel.jsx';
 import KinshipModal, { KinshipCalculator } from './components/KinshipModal.jsx';
 import MemberFormModal from './components/MemberFormModal.jsx';
 import SuggestionsPanel from './components/SuggestionsPanel.jsx';
-import { Button } from './components/ui.jsx';
+import { Button, PageHeading } from './components/ui.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import TreePage from './pages/TreePage.jsx';
@@ -199,7 +200,7 @@ function AuthedApp({ user, clanName, onLogout }) {
   else if (route === '/accounts') page = <AccountsPage />;
   else if (route === '/kinship')
     page = (
-      <PageFrame title="Tính xưng hô" desc="Chọn 2 người bất kỳ – hệ thống tìm tổ tiên chung gần nhất và cho biết cách xưng hô theo 3 miền.">
+      <PageFrame icon={GitCompare} title="Tính xưng hô" desc="Chọn 2 người bất kỳ – hệ thống tìm tổ tiên chung gần nhất và cho biết cách xưng hô theo 3 miền.">
         <div className="rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
           <KinshipCalculator index={index} onShowPath={(ids, lcaId) => ctx.showOnTree(ids, { path: true, focusId: lcaId })} />
         </div>
@@ -208,6 +209,7 @@ function AuthedApp({ user, clanName, onLogout }) {
   else if (route === '/suggestions')
     page = (
       <PageFrame
+        icon={Inbox}
         title={can('suggestion:review') ? 'Duyệt đề xuất chỉnh sửa' : 'Đề xuất của tôi'}
         desc={
           can('suggestion:review')
@@ -304,12 +306,11 @@ function LoadingSkeleton() {
   );
 }
 
-function PageFrame({ title, desc, children }) {
+function PageFrame({ icon, title, desc, children }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[1100px] p-4 sm:p-6">
-        <h1 className="font-serif text-2xl font-bold text-ink">{title}</h1>
-        <p className="mt-1 mb-5 text-sm text-muted">{desc}</p>
+        <PageHeading className="mb-5" icon={icon} title={title} description={desc} />
         <div className="stagger">{children}</div>
       </div>
     </div>

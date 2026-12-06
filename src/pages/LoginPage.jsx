@@ -63,7 +63,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
         }`}
       >
         {/* ===== Bảng thương hiệu ===== */}
-        <section className="neu-inset relative hidden overflow-hidden rounded-[28px] p-10 lg:flex lg:flex-col lg:justify-between">
+        <section className="neu-inset login-brand-panel relative hidden overflow-hidden rounded-[28px] p-10 lg:flex lg:flex-col lg:justify-between">
           <div className="relative flex items-center gap-3">
             <Seal size={40} />
             <div className="leading-tight">
@@ -105,7 +105,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
         {/* ===== Form đăng nhập ===== */}
         <section className="flex flex-col justify-center px-4 py-8 sm:px-10 sm:py-12">
           {/* Thương hiệu trên màn hình nhỏ */}
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
+          <div className="login-brand-panel mb-6 flex items-center gap-3 rounded-2xl border border-lacquer-200 p-3 lg:hidden">
             <Seal size={42} />
             <div className="leading-tight">
               <p className="text-[10px] font-semibold tracking-[0.3em] text-lacquer-700 uppercase">Gia phả</p>

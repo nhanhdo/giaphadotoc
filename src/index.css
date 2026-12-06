@@ -78,13 +78,80 @@ summary:focus-visible {
   box-shadow: var(--shadow-float);
 }
 
+/* Màu nhấn theo màn hình, dùng chung cho menu, tiêu đề và trạng thái chọn. */
+.app-palette {
+  --route-ink: #7f4a17;
+  --route-accent: #a5621f;
+  --route-tint: #fcf1e1;
+  --route-line: #efdbc0;
+}
+[data-tone='jade'], [data-tone='green'] {
+  --route-ink: #285b46;
+  --route-accent: #34765b;
+  --route-tint: #edf6ef;
+  --route-line: #d1e5d6;
+}
+[data-tone='blue'] {
+  --route-ink: #315779;
+  --route-accent: #3f6e99;
+  --route-tint: #edf4fa;
+  --route-line: #d5e4f0;
+}
+[data-tone='rose'] {
+  --route-ink: #843e56;
+  --route-accent: #9c4b65;
+  --route-tint: #fbf0f1;
+  --route-line: #efd9df;
+}
+[data-tone='plum'] {
+  --route-ink: #634478;
+  --route-accent: #795892;
+  --route-tint: #f5eff9;
+  --route-line: #e5d9ef;
+}
+.page-surface {
+  background: linear-gradient(180deg, var(--route-tint), var(--color-paper) 16rem);
+}
+.page-heading {
+  background: linear-gradient(112deg, var(--route-tint), #fffdfa 87%);
+  border: 1px solid var(--route-line);
+}
+.page-heading-icon {
+  color: var(--route-ink);
+  background-color: var(--route-tint);
+  box-shadow: inset 0 0 0 1px var(--route-line);
+}
+.route-ink {
+  color: var(--route-ink);
+}
+.route-panel,
+.route-chip {
+  background-color: var(--route-tint);
+  color: var(--route-ink);
+}
+.route-chip {
+  border-color: var(--route-line);
+}
+.route-indicator,
+.route-action-selected {
+  background-color: var(--route-accent);
+}
+.route-action-selected {
+  color: white;
+}
+.dashboard-hero {
+  background: linear-gradient(115deg, #fffbf4 25%, #faead5);
+}
+.dashboard-stat {
+  border-top: 2px solid var(--route-line);
+}
 /* ---------- Cây gia phả (SVG) ---------- */
 .tree-svg {
   cursor: grab;
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.7), transparent 60%),
-    radial-gradient(rgb(184 146 42 / 0.13) 1px, transparent 1.2px);
+    radial-gradient(ellipse at 50% 0%, #e9f3ec, transparent 65%),
+    radial-gradient(rgb(70 115 88 / 0.15) 1px, transparent 1.2px);
   background-size:
     100% 100%,
     26px 26px;
@@ -445,6 +512,9 @@ body {
   box-shadow:
     inset 6px 6px 14px var(--neu-dark-soft),
     inset -6px -6px 14px var(--neu-light);
+}
+.login-brand-panel {
+  background-image: linear-gradient(140deg, #fcf0dc, #f6e8dc 64%, #edf3e8);
 }
 /* Ô nhập: chìm xuống, sâu hơn khi focus + viền focus rõ ràng (bù độ tương phản thấp của neumorphism) */
 .neu-field {

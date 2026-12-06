@@ -1,5 +1,5 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GitBranch, Layers, Map, Maximize, Minus, Plus, Route, Sparkles, UserPlus, X } from 'lucide-react';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GitBranch, Layers, Map, Maximize, Minus, Plus, Route, SlidersHorizontal, Sparkles, UserPlus, X } from 'lucide-react';
 import { useApp } from '../context.js';
 import { ancestorsOf, defaultCollapsed, nodeIdFor } from '../lib/treeModel.js';
 import FamilyTree from '../components/FamilyTree.jsx';
@@ -19,6 +19,7 @@ export default function TreePage({ request, visible = true }) {
   const [pathIds, setPathIds] = useState(null);
   const [pendingFocus, setPendingFocus] = useState(null);
   const [showMap, setShowMap] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const treeRef = useRef(null);
 
   // người vừa bị xóa -> đóng drawer
@@ -134,7 +135,23 @@ export default function TreePage({ request, visible = true }) {
 
       {/* Thanh lọc nổi */}
       <div className="pointer-events-none absolute top-3 right-3 left-[52px] z-20 flex min-w-0 flex-col items-start gap-2 sm:top-4 sm:right-5 sm:left-[76px]">
-        <div role="group" aria-label="Bộ lọc cây gia phả" className="glass pointer-events-auto flex max-w-full flex-wrap items-center gap-1 rounded-2xl p-1.5">
+        <button
+          type="button"
+          aria-expanded={showFilters}
+          aria-controls="tree-filters"
+          onClick={() => setShowFilters((open) => !open)}
+          className="glass pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium route-ink hover:bg-white"
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          Bộ lọc
+          <ChevronDown size={15} aria-hidden="true" className={showFilters ? 'rotate-180' : ''} />
+        </button>
+        <div
+          id="tree-filters"
+          role="group"
+          aria-label="Bộ lọc cây gia phả"
+          className={`glass pointer-events-auto max-w-full flex-wrap items-center gap-1 rounded-2xl p-1.5 ${showFilters ? 'flex' : 'hidden'}`}
+        >
           <FilterSelect
             icon={GitBranch}
             value={rootId ?? ''}

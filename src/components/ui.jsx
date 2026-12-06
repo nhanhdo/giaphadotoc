@@ -1,6 +1,23 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
+export function PageHeading({ icon: Icon, title, description, children, className = '' }) {
+  return (
+    <header className={`page-heading flex flex-wrap items-center justify-between gap-4 rounded-3xl p-4 sm:p-5 ${className}`}>
+      <div className="flex min-w-0 flex-[1_1_22rem] items-start gap-3 sm:items-center">
+        <span className="page-heading-icon grid size-10 shrink-0 place-items-center rounded-2xl sm:size-12">
+          <Icon size={21} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-serif text-xl leading-tight font-bold text-ink sm:text-2xl">{title}</h1>
+          {description && <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>}
+        </div>
+      </div>
+      {children}
+    </header>
+  );
+}
+
 export function Modal({ title, icon, onClose, children, footer, width = 'max-w-lg' }) {
   useEffect(() => {
     const h = (e) => e.key === 'Escape' && onClose?.();
