@@ -1,11 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { api, auth } from './api.js';
 import { AppContext } from './context.js';
 import { buildIndex, resolveBranchHierarchy } from './lib/treeModel.js';
 import { navigate, useHashRoute } from './lib/router.js';
 import AppShell from './components/AppShell.jsx';
 import Seal from './components/Seal.jsx';
+import LoadingSpinner from './components/LoadingSpinner.jsx';
 import { notifyUpcoming } from './components/MemorialPanel.jsx';
 import KinshipModal, { KinshipCalculator } from './components/KinshipModal.jsx';
 import MemberFormModal from './components/MemberFormModal.jsx';
@@ -40,12 +40,7 @@ export default function App() {
     return () => window.removeEventListener('giapha:unauthorized', onUnauthorized);
   }, []);
 
-  if (checking)
-    return (
-      <div className="flex h-full items-center justify-center bg-paper">
-        <Loader2 className="animate-spin text-lacquer-500" size={28} />
-      </div>
-    );
+  if (checking) return <LoadingSpinner variant="fullscreen" label="Đang khởi tạo ứng dụng…" />;
 
   if (!user)
     return (
@@ -253,7 +248,7 @@ function AuthedApp({ user, clanName, onLogout }) {
         />
       )}
       {exportOpts && index && (
-        <Suspense fallback={<div role="status" className="fixed inset-0 z-50 grid place-items-center bg-ink/40 text-white">Đang tải bản xem trước…</div>}>
+        <Suspense fallback={<LoadingSpinner variant="fullscreen" label="Đang tải bản xem trước…" />}>
           <ExportModal index={index} currentRootId={exportOpts.currentRootId ?? null} selectedId={exportOpts.selectedId ?? null} onClose={() => setExportOpts(null)} />
         </Suspense>
       )}
@@ -291,17 +286,20 @@ function AuthedApp({ user, clanName, onLogout }) {
 /** Khung chờ khi đang tải dữ liệu gia phả */
 function LoadingSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6" aria-busy="true" aria-label="Đang tải">
-      <div className="skeleton h-44" />
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="skeleton h-32" style={{ animationDelay: `${i * 0.1}s` }} />
-        ))}
-      </div>
-      <div className="grid gap-5 xl:grid-cols-3">
-        <div className="skeleton h-72 xl:col-span-2" />
-        <div className="skeleton h-72" />
-      </div>
+    <div className="relative mx-auto max-w-[1400px] p-4 sm:p-6">
+      <section className="space-y-5" aria-busy="true" aria-label="Dữ liệu gia phả">
+        <div className="skeleton h-44" />
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-32" style={{ animationDelay: `${i * 0.1}s` }} />
+          ))}
+        </div>
+        <div className="grid gap-5 xl:grid-cols-3">
+          <div className="skeleton h-72 xl:col-span-2" />
+          <div className="skeleton h-72" />
+        </div>
+      </section>
+      <LoadingSpinner className="pointer-events-none absolute inset-x-4 top-4 h-44 sm:inset-x-6 sm:top-6" label="Đang tải dữ liệu gia phả…" />
     </div>
   );
 }

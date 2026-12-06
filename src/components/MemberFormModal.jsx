@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
-import { ChevronDown, Loader2, Save, Send, UserRoundPen } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ChevronDown, Save, Send, UserRoundPen } from 'lucide-react';
 import { canChiYear, lunarToSolar, parseISO, solarToLunar, toISO } from '@shared/lunar.js';
 import { api } from '../api.js';
 import { Button, ErrorBox, Field, Modal, inputCls } from './ui.jsx';
 import DateInputVN from './DateInputVN.jsx';
+import LoadingSpinner from './LoadingSpinner.jsx';
 
 const TEXT_FIELDS = ['fullName', 'courtesyName', 'penName', 'posthumousName', 'commonName', 'hometown', 'occupation', 'burialPlace', 'biography', 'note'];
 const NUM_FIELDS = ['birthOrder', 'birthYear', 'birthLunarDay', 'birthLunarMonth', 'birthLunarYear', 'deathYear', 'deathLunarDay', 'deathLunarMonth', 'deathLunarYear', 'generation'];
@@ -138,6 +139,7 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
   const [reason, setReason] = useState('');
   const [otherText, setOtherText] = useState('');
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(false);
 
@@ -150,6 +152,8 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -172,6 +176,7 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
     } catch (err) {
       setError(err);
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -195,14 +200,19 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
             Hủy
           </Button>
           <Button type="submit" form="member-form" disabled={busy}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : mode === 'suggest' ? <Send size={14} /> : <Save size={14} />}
-            {mode === 'suggest' ? 'Gửi đề xuất' : 'Lưu'}
+            {busy ? (
+              <LoadingSpinner variant="inline" label={mode === 'suggest' ? 'Đang gửi…' : 'Đang lưu…'} />
+            ) : mode === 'suggest' ? (
+              <><Send size={16} aria-hidden="true" /> Gửi đề xuất</>
+            ) : (
+              <><Save size={16} aria-hidden="true" /> Lưu</>
+            )}
           </Button>
         </>
       }
     >
       <ErrorBox error={error} />
-      <form id="member-form" onSubmit={submit} className="space-y-4">
+      <form id="member-form" aria-busy={busy} onSubmit={submit} className="space-y-4">
         {mode === 'suggest' && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
             <Field label="Loại đề xuất">
