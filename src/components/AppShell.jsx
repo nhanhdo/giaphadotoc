@@ -90,7 +90,6 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
 
   const items = NAV.filter((n) => !n.perm || app.can(n.perm));
   const currentItem = NAV.find((n) => n.path === route) ?? NAV[0];
-  const CurrentIcon = currentItem.icon;
   const memorialCount = app.memorials?.items?.length ?? 0;
   const memorialSoon = app.memorials?.items?.some((i) => i.daysLeft <= 3);
   const sideCollapsed = isDesktop && collapsed;
@@ -129,13 +128,6 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
             <span className="block truncate font-serif text-[15px] font-bold whitespace-nowrap text-ink sm:text-[16px]">{app.clanName}</span>
           </span>
         </button>
-
-        <div
-          key={route}
-          className="page-enter ml-2 hidden shrink-0 items-center gap-2 route-chip rounded-full border px-4 py-1.5 text-sm font-semibold whitespace-nowrap xl:flex"
-        >
-          <CurrentIcon size={16} aria-hidden="true" /> {currentItem.label}
-        </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <SearchBox
