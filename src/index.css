@@ -956,13 +956,14 @@ input::-ms-clear {
     display: inline;
     fill: none;
     stroke: #ffe1a6;
-    stroke-width: 2.2px;
+    stroke-width: 2.6px;
     stroke-linecap: round;
-    stroke-dasharray: 12 308;
-    opacity: 0.78;
+    stroke-dasharray: 7 120;
+    stroke-dashoffset: 7;
+    opacity: 0.9;
     pointer-events: none;
     animation:
-      tree-link-flow 6s linear var(--flow-delay, 0s) infinite,
+      tree-link-flow 5s linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite,
       tree-link-rainbow 21s linear var(--rainbow-delay, 0s) infinite;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
@@ -976,7 +977,7 @@ input::-ms-clear {
   }
 }
 @keyframes tree-link-flow {
-  to { stroke-dashoffset: -320; }
+  to { stroke-dashoffset: -100; }
 }
 @keyframes tree-link-rainbow {
   0%, 100% { stroke: #eba4a7; }
@@ -989,5 +990,10 @@ input::-ms-clear {
 }
 @keyframes tree-toggle-glow {
   from { filter: drop-shadow(0 0 0 rgb(151 220 181 / 0)); }
-  to { filter: drop-shadow(0 0 5px rgb(151 220 181 / 0.72)); }
+  to {
+    fill: #bff4d5;
+    stroke: #4ccc87;
+    stroke-width: 2.6px;
+    filter: drop-shadow(0 0 7px rgb(112 237 173 / 0.95));
+  }
 }

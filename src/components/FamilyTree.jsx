@@ -8,7 +8,7 @@ import {
 const DURATION = 450;
 const MAP_WIDTH = 160;
 const MAP_HEIGHT = 90;
-const TOGGLE_GLOW_PERIOD = 5;
+const FLOW_PERIOD = 5;
 
 /**
  * Cây gia phả tương tác (D3): zoom/pan, thu gọn/mở rộng nhánh, highlight, focus.
@@ -161,6 +161,9 @@ const FamilyTree = forwardRef(function FamilyTree(
     rootRef.current = root;
     const prev = posRef.current;
     const nodes = visibleNodes(root);
+    // Parent phases precede their children. Each connector arrives at its child's phase.
+    const phaseStep = 0.9 / Math.max(1, nodes.length);
+    const flowPhase = new Map(nodes.map((node, i) => [node.data.id, i * phaseStep]));
     const links = visibleLinks(root);
     const b = bounds(nodes);
     const mapScale = Math.min((MAP_WIDTH - 12) / b.w, (MAP_HEIGHT - 12) / b.h);
@@ -207,7 +210,7 @@ const FamilyTree = forwardRef(function FamilyTree(
         (enter) => {
           const groups = enter.append('g').attr('class', 'tree-connection');
           groups.append('path').attr('class', 'tree-link');
-          groups.append('path').attr('class', 'tree-link-flow').attr('aria-hidden', 'true');
+          groups.append('path').attr('class', 'tree-link-flow').attr('pathLength', 100).attr('aria-hidden', 'true');
           groups.selectAll('path')
             .attr('d', (l) => {
               const o = origin(l.target);
@@ -218,6 +221,10 @@ const FamilyTree = forwardRef(function FamilyTree(
           return groups;
         },
         (update) => {
+          // Cards are rebuilt below. Restart surviving trails in the same render.
+          update.select('.tree-link-flow').each(function () {
+            this.replaceWith(this.cloneNode());
+          });
           update.selectAll('path').data((link) => [link, link])
             .transition(t).attr('d', (l) => linkPath(l.source, l.target));
           return update;
@@ -234,7 +241,8 @@ const FamilyTree = forwardRef(function FamilyTree(
     styleLink(connections.select('.tree-link'));
     connections.select('.tree-link-flow')
       .classed('adopted', (l) => l.target.data.member?.lineageLinkType === 'adopted')
-      .style('--flow-delay', (l) => `${-(l.target.depth * 0.8 % 6)}s`)
+      .style('--flow-start', (l) => `${flowPhase.get(l.source.data.id) * 100}%`)
+      .style('--flow-end', (l) => `${flowPhase.get(l.target.data.id) * 100}%`)
       .style('--rainbow-delay', (_, i) => `${-(i % 7) * 3}s`);
 
     // Nodes
@@ -287,14 +295,11 @@ const FamilyTree = forwardRef(function FamilyTree(
         drawCard(sel, d, { interactive: true });
       });
 
-    const toggles = cards.select('.toggle-btn').nodes();
-    const slot = TOGGLE_GLOW_PERIOD / Math.max(1, toggles.length);
-    const pulseEnd = Math.min(0.6, slot * 0.85) / TOGGLE_GLOW_PERIOD * 100;
-    toggles.forEach((button, i) => {
-      button.style.setProperty('--toggle-glow-delay', `${i * slot}s`);
-      button.style.setProperty('--toggle-glow-peak', `${pulseEnd * 0.45}%`);
-      button.style.setProperty('--toggle-glow-end', `${pulseEnd}%`);
-    });
+    const pulseEnd = Math.min(0.65 / FLOW_PERIOD, phaseStep * 0.92) * 100;
+    cards.select('.toggle-btn')
+      .style('--toggle-glow-delay', (node) => `${flowPhase.get(node.data.id) * FLOW_PERIOD}s`)
+      .style('--toggle-glow-peak', `${pulseEnd * 0.25}%`)
+      .style('--toggle-glow-end', `${pulseEnd}%`);
 
     posRef.current = new Map(nodes.map((d) => [d.data.id, { x: d.x, y: d.y }]));
 
