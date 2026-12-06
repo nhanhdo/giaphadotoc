@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BellRing, CalendarHeart, CalendarPlus, Check, Copy, Flower2, Loader2, MapPin, Network } from 'lucide-react';
+import { BellRing, CalendarHeart, CalendarPlus, Check, Copy, Flower2, MapPin, Network } from 'lucide-react';
 import { api, API_BASE } from '../api.js';
 import { useApp } from '../context.js';
 import { fmtSolar } from '../lib/format.js';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import { Button } from '../components/ui.jsx';
 import { Card, Empty } from './DashboardPage.jsx';
 
@@ -20,8 +21,12 @@ export default function MemorialsPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    let active = true;
     setData(null);
-    api.upcomingMemorials(days).then(setData).catch(() => setData({ items: [] }));
+    api.upcomingMemorials(days)
+      .then((result) => { if (active) setData(result); })
+      .catch(() => { if (active) setData({ items: [] }); });
+    return () => { active = false; };
   }, [days, app.reloadKey]);
 
   const groups = useMemo(() => {
@@ -63,68 +68,72 @@ export default function MemorialsPage() {
 
         <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
           <Card icon={CalendarHeart} title={`Ngày giỗ trong ${RANGES.find((r) => r[0] === days)[1]} tới`} count={data?.items?.length}>
-            {!data && <Loader2 className="mx-auto my-8 animate-spin text-lacquer-500" />}
-            {data && !data.items.length && <Empty text="Không có ngày giỗ nào trong khoảng thời gian này" />}
-            {groups.map(([month, items]) => (
-              <div key={month} className="mb-6 last:mb-0">
-                <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-lacquer-600 uppercase">
-                  Tháng {Number(month.slice(5))}/{month.slice(0, 4)}
-                </p>
-                <ol className="stagger relative space-y-3 border-l-2 border-lacquer-100 pl-4 sm:pl-6">
-                  {items.map((i) => (
-                    <li key={`${i.member.id}-${i.solarDate}`} className="relative">
-                      <span
-                        className={`absolute top-4 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-white sm:-left-[31px] ${i.daysLeft <= 7 ? 'bg-[#e0574a]' : 'bg-lacquer-400'}`}
-                      />
-                      <div className="lift flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3 sm:gap-4 sm:px-4">
-                        <div className="w-12 shrink-0 text-center sm:w-16">
-                          <p className="font-serif text-2xl leading-none font-bold text-ink">{i.solarDate.slice(8)}</p>
-                          <p className="mt-1 text-[11px] text-muted">{i.weekday}</p>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-serif text-[16px] font-semibold text-ink">
-                            {i.member.fullName}
-                            <span className="ml-2 font-sans text-xs font-normal text-muted">đời {i.member.generation}</span>
-                          </p>
-                          <p className="text-sm text-muted">
-                            Ngày {i.lunarText} Âm lịch · {fmtSolar(i.solarDate)}
-                          </p>
-                          <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-[#9a8b7a]">
-                            <span>{i.label}</span>
-                            {i.member.spouseNames && (
-                              <span>
-                                {i.member.gender === 'male' ? 'Vợ' : 'Chồng'}: {i.member.spouseNames}
-                              </span>
+            <div className="relative min-h-28">
+              {!data && <LoadingSpinner className="absolute inset-0" label="Đang tải lịch ngày giỗ…" />}
+              <div aria-busy={!data}>
+                {data && !data.items.length && <Empty text="Không có ngày giỗ nào trong khoảng thời gian này" />}
+                {groups.map(([month, items]) => (
+                  <div key={month} className="mb-6 last:mb-0">
+                    <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-lacquer-600 uppercase">
+                      Tháng {Number(month.slice(5))}/{month.slice(0, 4)}
+                    </p>
+                    <ol className="stagger relative space-y-3 border-l-2 border-lacquer-100 pl-4 sm:pl-6">
+                      {items.map((i) => (
+                        <li key={`${i.member.id}-${i.solarDate}`} className="relative">
+                          <span
+                            className={`absolute top-4 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-white sm:-left-[31px] ${i.daysLeft <= 7 ? 'bg-[#e0574a]' : 'bg-lacquer-400'}`}
+                          />
+                          <div className="lift flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3 sm:gap-4 sm:px-4">
+                            <div className="w-12 shrink-0 text-center sm:w-16">
+                              <p className="font-serif text-2xl leading-none font-bold text-ink">{i.solarDate.slice(8)}</p>
+                              <p className="mt-1 text-[11px] text-muted">{i.weekday}</p>
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-serif text-[16px] font-semibold text-ink">
+                                {i.member.fullName}
+                                <span className="ml-2 font-sans text-xs font-normal text-muted">đời {i.member.generation}</span>
+                              </p>
+                              <p className="text-sm text-muted">
+                                Ngày {i.lunarText} Âm lịch · {fmtSolar(i.solarDate)}
+                              </p>
+                              <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-[#9a8b7a]">
+                                <span>{i.label}</span>
+                                {i.member.spouseNames && (
+                                  <span>
+                                    {i.member.gender === 'male' ? 'Vợ' : 'Chồng'}: {i.member.spouseNames}
+                                  </span>
+                                )}
+                                {i.member.burialPlace && (
+                                  <span className="flex items-center gap-1">
+                                    <MapPin size={11} /> {i.member.burialPlace}
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                i.daysLeft <= 7 ? 'bg-[#fdecea] text-[#c2453a]' : 'bg-lacquer-50 text-lacquer-700'
+                              }`}
+                            >
+                              {i.daysLeft === 0 ? 'Hôm nay' : `Còn ${i.daysLeft} ngày`}
+                            </span>
+                            {i.member.isLineage !== false && (
+                              <button
+                                onClick={() => app.showOnTree([i.member.id], { select: true })}
+                                className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-lacquer-700"
+                                title="Xem trên cây"
+                              >
+                                <Network size={16} />
+                              </button>
                             )}
-                            {i.member.burialPlace && (
-                              <span className="flex items-center gap-1">
-                                <MapPin size={11} /> {i.member.burialPlace}
-                              </span>
-                            )}
-                          </p>
-                        </div>
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            i.daysLeft <= 7 ? 'bg-[#fdecea] text-[#c2453a]' : 'bg-lacquer-50 text-lacquer-700'
-                          }`}
-                        >
-                          {i.daysLeft === 0 ? 'Hôm nay' : `Còn ${i.daysLeft} ngày`}
-                        </span>
-                        {i.member.isLineage !== false && (
-                          <button
-                            onClick={() => app.showOnTree([i.member.id], { select: true })}
-                            className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-lacquer-700"
-                            title="Xem trên cây"
-                          >
-                            <Network size={16} />
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </Card>
 
           <div className="stagger space-y-5">
