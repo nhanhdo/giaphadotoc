@@ -65,7 +65,7 @@ export default function MembersPage() {
             description={`${rows.length} người phù hợp · Bấm vào một dòng để xem chi tiết.`}
           >
             {app.can('member:write') && index.roots.length === 0 && (
-              <Button onClick={() => app.openForm('root', null)}>
+              <Button variant="add" onClick={() => app.openForm('root', null)}>
                 <UserPlus size={16} /> Thêm thủy tổ
               </Button>
             )}

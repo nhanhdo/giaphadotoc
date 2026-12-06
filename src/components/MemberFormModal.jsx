@@ -199,7 +199,7 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" form="member-form" disabled={busy}>
+          <Button variant={['root', 'child', 'spouse'].includes(mode) ? 'add' : 'primary'} type="submit" form="member-form" disabled={busy}>
             {busy ? (
               <LoadingSpinner variant="inline" label={mode === 'suggest' ? 'Đang gửi…' : 'Đang lưu…'} />
             ) : mode === 'suggest' ? (

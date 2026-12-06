@@ -720,3 +720,31 @@ input::-ms-reveal,
 input::-ms-clear {
   display: none;
 }
+
+/* Màu nút tạo mới và xóa dữ liệu. */
+.button-add {
+  --action-bg: #286447;
+  --action-hover: #1f5138;
+}
+.button-delete {
+  --action-bg: #b93838;
+  --action-hover: #952b2b;
+}
+.button-add,
+.button-delete {
+  color: white;
+  border-color: var(--action-bg);
+  background-color: var(--action-bg);
+}
+.button-add:hover:not(:disabled),
+.button-delete:hover:not(:disabled) {
+  border-color: var(--action-hover);
+  background-color: var(--action-hover);
+}
+.button-add:disabled,
+.button-delete:disabled {
+  opacity: 0.65;
+}
+.button-add .loading-spinner {
+  --spinner-gold: var(--color-gold-100);
+}

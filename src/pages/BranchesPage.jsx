@@ -33,7 +33,7 @@ export default function BranchesPage() {
           description="Số người gồm người khởi chi và hậu duệ trong họ, kể cả các nhánh con."
         >
           {canWrite && (
-            <Button onClick={() => openBranchForm()}><Plus size={16} /> Khởi chi / Tách nhánh</Button>
+            <Button variant="add" onClick={() => openBranchForm()}><Plus size={16} /> Khởi chi / Tách nhánh</Button>
           )}
         </PageHeading>
         {error && <div role="alert"><ErrorBox error={error} /></div>}
@@ -64,8 +64,8 @@ export default function BranchesPage() {
                       )}
                       {canWrite && (
                         <Button
-                          variant="secondary"
-                          className="min-h-11 text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-60"
+                          variant="danger"
+                          className="min-h-11"
                           disabled={deletingId !== null}
                           onClick={() => confirmDelete(branch)}
                         >

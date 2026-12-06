@@ -53,7 +53,8 @@ export function Button({ variant = 'primary', className = '', ...p }) {
   const v = {
     primary: 'bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800 disabled:bg-stone-300 disabled:shadow-none',
     secondary: 'bg-white text-ink border border-[#e3d8c5] hover:border-gold-400 hover:bg-gold-100/40',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+    add: 'button-add',
+    danger: 'button-delete',
     ghost: 'text-[#6b5d4f] hover:bg-paper-dark',
     gold: 'bg-gradient-to-b from-gold-300 to-gold-400 text-lacquer-900 shadow-sm hover:from-gold-200 hover:to-gold-300',
   }[variant];

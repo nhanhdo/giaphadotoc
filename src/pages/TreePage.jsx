@@ -109,7 +109,7 @@ export default function TreePage({ request, visible = true }) {
         <p className="font-serif text-xl text-lacquer-800">Gia phả chưa có dữ liệu</p>
         <p className="text-sm text-muted">Bắt đầu bằng việc ghi danh vị thủy tổ của dòng họ.</p>
         {app.can('member:write') && (
-          <Button onClick={() => app.openForm('root', null)}>
+          <Button variant="add" onClick={() => app.openForm('root', null)}>
             <UserPlus size={15} /> Thêm thủy tổ
           </Button>
         )}

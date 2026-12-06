@@ -46,7 +46,7 @@ export default function DashboardPage({ suggestions }) {
 
   const actions = [
     { icon: Network, label: 'Xem cây gia phả', onClick: () => navigate('/tree') },
-    app.can('member:write') && index?.roots.length === 0 && { icon: UserPlus, label: 'Thêm thủy tổ', onClick: () => app.openForm('root', null) },
+    app.can('member:write') && index?.roots.length === 0 && { icon: UserPlus, label: 'Thêm thủy tổ', add: true, onClick: () => app.openForm('root', null) },
     { icon: Users, label: 'Danh sách thành viên', onClick: () => navigate('/members') },
     { icon: GitCompare, label: 'Tính xưng hô', onClick: () => navigate('/kinship') },
     { icon: Printer, label: 'Xuất bản in', onClick: () => app.openExport() },
@@ -78,10 +78,12 @@ export default function DashboardPage({ suggestions }) {
                 className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-[clamp(0.8125rem,0.75rem_+_0.18cqw,0.875rem)] leading-snug font-semibold motion-safe:transition motion-safe:hover:-translate-y-0.5 @min-[34rem]:px-3 ${
                   i === 0
                     ? 'col-span-2 border-lacquer-700 bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800'
-                    : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-300 hover:bg-white'
+                    : a.add
+                      ? 'button-add'
+                      : 'border-lacquer-100 bg-white/80 text-ink hover:border-lacquer-300 hover:bg-white'
                 }`}
               >
-                <a.icon size={16} aria-hidden="true" className={`shrink-0 ${i ? 'text-lacquer-700' : 'text-white'}`} />
+                <a.icon size={16} aria-hidden="true" className={`shrink-0 ${i && !a.add ? 'text-lacquer-700' : 'text-white'}`} />
                 <span className="min-w-0 [overflow-wrap:anywhere]">{a.label}</span>
               </button>
             ))}

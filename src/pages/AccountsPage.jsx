@@ -64,7 +64,7 @@ export default function AccountsPage() {
           title="Quản lý tài khoản"
           description="Cấp tài khoản cho con cháu trong họ, phân quyền và liên kết tài khoản với người trên cây gia phả."
         >
-          <Button onClick={() => setEditing({})} className="w-full sm:w-auto">
+          <Button variant="add" onClick={() => setEditing({})} className="w-full sm:w-auto">
             <UserPlus size={16} /> Tạo tài khoản
           </Button>
         </PageHeading>
@@ -311,7 +311,7 @@ function UserFormModal({ user, isSelf, index, onClose, onSaved }) {
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" form="user-form" disabled={busy}>
+          <Button variant={user ? 'primary' : 'add'} type="submit" form="user-form" disabled={busy}>
             {busy && <Loader2 size={14} className="animate-spin" />} {user ? 'Lưu thay đổi' : 'Tạo tài khoản'}
           </Button>
         </>
@@ -353,7 +353,7 @@ function UserFormModal({ user, isSelf, index, onClose, onSaved }) {
               <KeyRound size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-[#b5a894]" />
               <input className={`${inputCls} pl-9 font-mono`} value={password} onChange={(e) => setPassword(e.target.value)} required={!user} minLength={8} />
             </div>
-            <Button type="button" variant="secondary" onClick={() => setPassword(genPassword())} title="Tạo mật khẩu ngẫu nhiên">
+            <Button type="button" variant="add" onClick={() => setPassword(genPassword())} title="Tạo mật khẩu ngẫu nhiên">
               <Wand2 size={15} /> Tạo
             </Button>
           </div>

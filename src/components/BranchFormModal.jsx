@@ -47,7 +47,7 @@ export default function BranchFormModal({ founder: initialFounder, onClose, onSa
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>Hủy</Button>
-          <Button type="submit" form="branch-form" disabled={busy || !validFounder || !name.trim()}>
+          <Button variant="add" type="submit" form="branch-form" disabled={busy || !validFounder || !name.trim()}>
             {busy ? 'Đang lưu…' : parent ? 'Tạo nhánh' : 'Tạo chi'}
           </Button>
         </>
