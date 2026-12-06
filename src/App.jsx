@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { api, auth } from './api.js';
 import { AppContext } from './context.js';
 import { buildIndex, resolveBranchHierarchy } from './lib/treeModel.js';
-import { navigate, useHashRoute } from './lib/router.js';
+import { navigate, useRoute } from './lib/router.js';
 import AppShell from './components/AppShell.jsx';
 import Seal from './components/Seal.jsx';
 import LoadingSpinner from './components/LoadingSpinner.jsx';
@@ -47,10 +47,7 @@ export default function App() {
     return (
       <LoginPage
         clanName={clanName}
-        onLoggedIn={(u) => {
-          setUser(u);
-          navigate('/');
-        }}
+        onLoggedIn={setUser}
       />
     );
 
@@ -61,7 +58,7 @@ export default function App() {
       onLogout={() => {
         auth.token = null;
         setUser(null);
-        window.location.hash = '';
+        navigate('/');
       }}
     />
   );
@@ -69,7 +66,7 @@ export default function App() {
 
 /** Toàn bộ ứng dụng sau khi đăng nhập */
 function AuthedApp({ user, clanName, onLogout }) {
-  const route = useHashRoute();
+  const route = useRoute();
   const [treeData, setTreeData] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [branchRecords, setBranches] = useState([]);
