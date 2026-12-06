@@ -50,7 +50,7 @@ export default function MemorialsPage() {
           title="Lịch ngày giỗ"
           description={`Ngày mất Âm lịch được quy đổi sang Dương lịch của năm nay.${data?.todayLunar ? ` Hôm nay nhằm ngày ${data.todayLunar.text} Âm lịch.` : ''}`}
         >
-          <div className="flex w-full rounded-xl border border-line bg-white p-1 text-sm shadow-sm sm:w-auto">
+          <div className="flex w-full rounded-xl border border-line bg-surface p-1 text-sm shadow-sm sm:w-auto">
             {RANGES.map(([d, l]) => (
               <button
                 key={d}
@@ -72,16 +72,16 @@ export default function MemorialsPage() {
                 {data && !data.items.length && <Empty text="Không có ngày giỗ nào trong khoảng thời gian này" />}
                 {groups.map(([month, items]) => (
                   <div key={month} className="mb-6 last:mb-0">
-                    <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-lacquer-600 uppercase">
+                    <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-accent-600 uppercase">
                       Tháng {Number(month.slice(5))}/{month.slice(0, 4)}
                     </p>
                     <ol className="stagger relative space-y-3 border-l-2 border-lacquer-100 pl-4 sm:pl-6">
                       {items.map((i) => (
                         <li key={`${i.member.id}-${i.solarDate}`} className="relative">
                           <span
-                            className={`absolute top-4 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-white sm:-left-[31px] ${i.daysLeft <= 7 ? 'bg-[#e0574a]' : 'bg-lacquer-400'}`}
+                            className={`absolute top-4 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-surface sm:-left-[31px] ${i.daysLeft <= 7 ? 'bg-[#e0574a]' : 'bg-lacquer-400'}`}
                           />
-                          <div className="lift flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3 sm:gap-4 sm:px-4">
+                          <div className="lift flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3 sm:gap-4 sm:px-4">
                             <div className="w-12 shrink-0 text-center sm:w-16">
                               <p className="font-serif text-2xl leading-none font-bold text-ink">{i.solarDate.slice(8)}</p>
                               <p className="mt-1 text-[11px] text-muted">{i.weekday}</p>
@@ -110,7 +110,7 @@ export default function MemorialsPage() {
                             </div>
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                i.daysLeft <= 7 ? 'bg-[#fdecea] text-[#c2453a]' : 'bg-lacquer-50 text-lacquer-700'
+                                i.daysLeft <= 7 ? 'bg-[#fdecea] text-[#c2453a]' : 'bg-lacquer-50 text-accent-700'
                               }`}
                             >
                               {i.daysLeft === 0 ? 'Hôm nay' : `Còn ${i.daysLeft} ngày`}
@@ -118,7 +118,7 @@ export default function MemorialsPage() {
                             {i.member.isLineage !== false && (
                               <button
                                 onClick={() => app.showOnTree([i.member.id], { select: true })}
-                                className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-lacquer-700"
+                                className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-accent-700"
                                 title="Xem trên cây"
                               >
                                 <Network size={16} />

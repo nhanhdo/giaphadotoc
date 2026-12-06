@@ -75,7 +75,7 @@ function DateBlock({ prefix, label, f, set }) {
 
   return (
     <fieldset className="rounded-2xl border border-line bg-paper/50 p-3 sm:p-4">
-      <legend className="px-1.5 text-xs font-bold text-lacquer-700">{label}</legend>
+      <legend className="px-1.5 text-xs font-bold text-accent-700">{label}</legend>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.4fr_1fr]">
         <Field label="Dương lịch">
           <DateInputVN value={solar ?? ''} onChange={(v) => set({ [`${prefix}Date`]: v })} />
@@ -99,9 +99,9 @@ function DateBlock({ prefix, label, f, set }) {
         </label>
       </div>
       <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="text-[11px] text-stone-500">{hint}</p>
+        <p className="text-[11px] text-neutral-ink-500">{hint}</p>
         {solar && (
-          <button type="button" className="text-[11px] text-lacquer-700 hover:underline" onClick={fillLunar}>
+          <button type="button" className="text-[11px] text-accent-700 hover:underline" onClick={fillLunar}>
             Điền ngày Âm
           </button>
         )}
@@ -381,7 +381,7 @@ function Switch({ checked, onChange, label, hint }) {
       className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? 'border-[#3f3a36]/30 bg-[#f4f1ee]' : 'border-line hover:border-lacquer-200'}`}
     >
       <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${checked ? 'bg-[#3f3a36]' : 'bg-[#e3d8c5]'}`}>
-        <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${checked ? 'translate-x-5' : ''}`} />
+        <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-surface shadow transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${checked ? 'translate-x-5' : ''}`} />
       </span>
       <span>
         <span className="block text-sm font-semibold text-ink">{label}</span>

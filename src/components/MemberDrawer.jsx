@@ -14,7 +14,7 @@ function PersonChip({ p, onClick, extra }) {
   return (
     <button
       onClick={() => onClick(p.id)}
-      className="group flex w-full items-center gap-2.5 rounded-xl border border-[#eee5d6] bg-white px-2.5 py-2 text-left transition hover:border-gold-300 hover:bg-gold-100/40"
+      className="group flex w-full items-center gap-2.5 rounded-xl border border-[#eee5d6] bg-surface px-2.5 py-2 text-left transition hover:border-gold-300 hover:bg-gold-100/40"
     >
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-serif text-[13px] font-bold ${
@@ -62,7 +62,7 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
   const cls = {
     default: 'text-[#5b4e41] hover:bg-paper-dark',
     danger: 'text-red-700 hover:bg-red-50',
-    gold: 'bg-gold-100 text-lacquer-800 ring-1 ring-gold-300 hover:bg-gold-200',
+    gold: 'bg-gold-100 text-accent-800 ring-1 ring-gold-300 hover:bg-gold-200',
   }[tone];
   return (
     <button onClick={onClick} title={label} className={`flex shrink-0 flex-col items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition active:scale-95 ${cls}`}>
@@ -110,7 +110,7 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
   const male = m?.gender === 'male';
 
   return (
-    <aside className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-white shadow-[var(--shadow-float)]">
+    <aside className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-surface shadow-[var(--shadow-float)]">
       {!m && !error && (
         <div className="flex flex-1 items-center justify-center text-gold-500">
           <Loader2 className="animate-spin" />
@@ -127,14 +127,14 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             )}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 z-10 rounded-full bg-white/80 p-2 shadow-sm backdrop-blur sm:top-4 sm:right-14 sm:bg-transparent sm:p-1.5 sm:shadow-none text-[#8a7b69] transition hover:bg-paper-dark hover:text-ink"
+              className="absolute top-3 right-3 z-10 rounded-full bg-surface/80 p-2 shadow-sm backdrop-blur sm:top-4 sm:right-14 sm:bg-transparent sm:p-1.5 sm:shadow-none text-[#8a7b69] transition hover:bg-paper-dark hover:text-ink"
               aria-label="Đóng"
             >
               <X size={18} />
             </button>
             <div className="flex items-center gap-3 sm:gap-4">
               <div
-                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full font-serif text-2xl font-bold ring-4 ring-white ${
+                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full font-serif text-2xl font-bold ring-4 ring-surface ${
                   male ? 'bg-[#e8eff7] text-male' : 'bg-[#f8e9ef] text-female'
                 } ${m.isAlive ? '' : 'grayscale'} shadow-sm`}
               >
@@ -201,16 +201,16 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             </Section>
 
             {!m.isAlive && m.deathLunarDay && (
-              <div className="mb-5 rounded-2xl border border-gold-300/70 bg-gradient-to-br from-gold-100 to-[#fbf3e4] p-4 shadow-sm">
-                <div className="flex items-center gap-2 font-serif text-[15px] font-bold text-lacquer-800">
+              <div className="mb-5 rounded-2xl border border-gold-300/70 bg-gold-100 p-4 shadow-sm">
+                <div className="flex items-center gap-2 font-serif text-[15px] font-bold text-accent-800">
                   <Flower2 size={16} /> Ngày giỗ: mùng {m.deathLunarDay} tháng {m.deathLunarMonth} Âm lịch
                   {m.deathLunarLeap && <Badge color="amber">mất tháng nhuận</Badge>}
                 </div>
                 {nextMemorial && (
-                  <p className="mt-1 text-sm text-stone-700">
+                  <p className="mt-1 text-sm text-neutral-ink-700">
                     Giỗ sắp tới: <b>{nextMemorial.weekday}, {fmtSolar(nextMemorial.solarDate)}</b> ({nextMemorial.lunarText})
                     <br />
-                    <span className="text-xs text-stone-500">
+                    <span className="text-xs text-neutral-ink-500">
                       {nextMemorial.daysLeft === 0 ? 'Hôm nay' : `Còn ${nextMemorial.daysLeft} ngày`} · {nextMemorial.label}
                     </span>
                   </p>
@@ -229,7 +229,7 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
 
             {m.biography && (
               <Section icon={<BookOpen size={13} />} title="Tiểu sử">
-                <p className="text-sm leading-relaxed whitespace-pre-line text-stone-700">{m.biography}</p>
+                <p className="text-sm leading-relaxed whitespace-pre-line text-neutral-ink-700">{m.biography}</p>
               </Section>
             )}
 
@@ -249,7 +249,7 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             )}
 
             <Section icon={<HeartHandshake size={13} />} title={m.gender === 'male' ? 'Vợ' : 'Chồng'} count={m.spouses.length}>
-              {m.spouses.length === 0 && <p className="text-sm text-stone-400">Chưa có thông tin</p>}
+              {m.spouses.length === 0 && <p className="text-sm text-neutral-ink-400">Chưa có thông tin</p>}
               <div className="space-y-1">
                 {m.spouses.map((s) => (
                   <PersonChip
@@ -269,11 +269,11 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             </Section>
 
             <Section icon={<Users size={13} />} title="Các con" count={m.children.length}>
-              {m.children.length === 0 && <p className="text-sm text-stone-400">Chưa có thông tin</p>}
+              {m.children.length === 0 && <p className="text-sm text-neutral-ink-400">Chưa có thông tin</p>}
               {childGroups.map((g, i) => (
                 <div key={i} className="mb-2">
                   {childGroups.length > 1 || g.otherName ? (
-                    <p className="mb-1 text-xs text-stone-500">
+                    <p className="mb-1 text-xs text-neutral-ink-500">
                       Con với {m.gender === 'male' ? 'bà' : 'ông'} <b>{g.otherName ?? 'không rõ'}</b>
                     </p>
                   ) : null}
@@ -308,13 +308,13 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
 
             {m.ancestors.length > 0 && (
               <Section icon={<Home size={13} />} title="Dòng dõi">
-                <p className="text-xs leading-relaxed text-stone-600">
+                <p className="text-xs leading-relaxed text-neutral-ink-600">
                   {m.ancestors.map((a, i) => (
                     <span key={a.id}>
-                      <button className="text-lacquer-700 hover:underline" onClick={() => onNavigate(a.id)}>
+                      <button className="text-accent-700 hover:underline" onClick={() => onNavigate(a.id)}>
                         {a.fullName}
                       </button>
-                      <span className="text-stone-400"> (đời {a.generation})</span>
+                      <span className="text-neutral-ink-400"> (đời {a.generation})</span>
                       {' → '}
                     </span>
                   ))}

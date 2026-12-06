@@ -32,7 +32,7 @@ export default function MemorialPanel({ data, user, onPick, onClose }) {
   const icsUrl = `${base}/memorials/calendar.ics${user?.calendarToken ? `?token=${user.calendarToken}` : ''}`;
 
   return (
-    <div className="pop-in fixed inset-x-2 top-[60px] z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[420px] rounded-xl border border-stone-200 bg-white shadow-2xl">
+    <div className="pop-in fixed inset-x-2 top-[60px] z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[420px] rounded-xl border border-stone-200 bg-surface shadow-2xl">
       <div className="bg-gradient-to-r from-lacquer-700 to-lacquer-600 px-4 py-3 text-white">
         <div className="flex items-center gap-2 font-semibold">
           <Flower2 size={18} /> Ngày giỗ sắp tới trong {data?.days ?? 30} ngày
@@ -44,7 +44,7 @@ export default function MemorialPanel({ data, user, onPick, onClose }) {
         )}
       </div>
       <ul className="max-h-[50dvh] divide-y divide-stone-100 overflow-y-auto">
-        {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-stone-400">Không có ngày giỗ nào trong thời gian này</li>}
+        {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-neutral-ink-400">Không có ngày giỗ nào trong thời gian này</li>}
         {items.map((i) => (
           <li
             key={i.member.id}
@@ -63,14 +63,14 @@ export default function MemorialPanel({ data, user, onPick, onClose }) {
               {i.daysLeft > 0 && <span className="text-[10px]">ngày</span>}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-stone-800">
+              <p className="truncate text-sm font-semibold text-neutral-ink-800">
                 {i.member.fullName}
-                <span className="ml-1 text-xs font-normal text-stone-400">đời {i.member.generation}</span>
+                <span className="ml-1 text-xs font-normal text-neutral-ink-400">đời {i.member.generation}</span>
               </p>
-              <p className="text-xs text-stone-600">
+              <p className="text-xs text-neutral-ink-600">
                 {i.weekday}, <b>{fmtSolar(i.solarDate)}</b> · {i.lunarText} ÂL
               </p>
-              <p className="text-[11px] text-stone-400">
+              <p className="text-[11px] text-neutral-ink-400">
                 {i.label}
                 {i.member.spouseNames ? ` · ${i.member.gender === 'male' ? 'vợ' : 'chồng'}: ${i.member.spouseNames}` : ''}
               </p>
@@ -106,7 +106,7 @@ export default function MemorialPanel({ data, user, onPick, onClose }) {
             <Copy size={14} /> {copied ? 'Đã chép' : 'Link đăng ký'}
           </Button>
         </div>
-        <p className="text-[11px] leading-snug text-stone-400">
+        <p className="text-[11px] leading-snug text-neutral-ink-400">
           Ngày giỗ được quy đổi tự động từ ngày mất Âm lịch sang Dương lịch của năm nay. Mất vào tháng nhuận → cúng tháng chính; tháng thiếu → cúng ngày 29.
         </p>
       </div>

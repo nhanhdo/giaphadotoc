@@ -18,9 +18,9 @@ export const SERIES = [
   { key: 'female', label: 'Nữ', color: '#d66a92' },
 ];
 
-const GRID = '#eee6da';
-const TEXT_PRIMARY = '#2d241c';
-const TEXT_SECONDARY = '#7d6f60';
+const GRID = 'var(--color-line)';
+const TEXT_PRIMARY = 'var(--color-ink)';
+const TEXT_SECONDARY = 'var(--color-muted)';
 const BAR = 20; // độ dày thanh (≤ 24)
 const ROW = 40; // chiều cao mỗi hàng
 const GAP = 2; // khe màu nền giữa 2 đoạn
@@ -114,7 +114,7 @@ export default function GenerationChart({ rows }) {
     <div className="flex h-full flex-col">
       {/* Tiêu đề + chuyển chế độ xem */}
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lacquer-50 text-lacquer-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lacquer-50 text-accent-600">
           <BarChart3 size={17} />
         </span>
         <div className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export default function GenerationChart({ rows }) {
               aria-selected={view === v}
               title={label}
               onClick={() => setView(v)}
-              className={`flex h-7 w-8 items-center justify-center rounded-md transition ${view === v ? 'bg-white text-lacquer-700 shadow-sm' : 'text-muted hover:text-ink'}`}
+              className={`flex h-7 w-8 items-center justify-center rounded-md transition ${view === v ? 'bg-surface text-accent-700 shadow-sm' : 'text-muted hover:text-ink'}`}
             >
               <Icon size={15} />
             </button>
@@ -205,7 +205,7 @@ export default function GenerationChart({ rows }) {
                     style={{ opacity: dim ? 0.45 : 1, transition: 'opacity 160ms' }}
                   >
                     {/* vùng chạm cả hàng (lớn hơn thanh) + nền khi rê */}
-                    <rect x={0} y={i * ROW} width={width} height={ROW} rx={8} fill={active ? '#fbf6ee' : 'transparent'} />
+                    <rect x={0} y={i * ROW} width={width} height={ROW} rx={8} fill={active ? 'var(--color-paper-dark)' : 'transparent'} />
                     <text x={0} y={i * ROW + ROW / 2 + 4} fontSize={12} fontWeight={600} fill={active ? TEXT_PRIMARY : TEXT_SECONDARY}>
                       Đời {r.g}
                     </text>
@@ -295,7 +295,7 @@ function tooltipPos(i, tipX, width, rows) {
 function ChartTooltip({ row, share, top, left }) {
   return (
     <div
-      className="pop-in pointer-events-none absolute z-10 rounded-xl border border-line bg-white px-3 py-2.5 text-xs shadow-[var(--shadow-float)] transition-[top,left] duration-150"
+      className="pop-in pointer-events-none absolute z-10 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs shadow-[var(--shadow-float)] transition-[top,left] duration-150"
       style={{ top, left, width: TT_W }}
       role="status"
     >

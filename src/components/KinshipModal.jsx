@@ -10,18 +10,18 @@ const speech = (term) => term.split(' ')[0].toLowerCase();
 function Slot({ label, person, index, onPick, onClear }) {
   return (
     <div className="flex-1 rounded-lg border border-stone-200 bg-stone-50 p-3">
-      <p className="mb-1.5 text-xs font-bold text-stone-500 uppercase">{label}</p>
+      <p className="mb-1.5 text-xs font-bold text-neutral-ink-500 uppercase">{label}</p>
       {person ? (
         <div className="flex items-center gap-2">
           <span className={`h-3 w-3 rounded-full ${person.gender === 'male' ? 'bg-male' : 'bg-female'}`} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{person.fullName}</p>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-neutral-ink-500">
               Đời {person.generation}
               {!person.isLineage && ` · ${person.gender === 'female' ? 'dâu' : 'rể'}`}
             </p>
           </div>
-          <button onClick={onClear} className="rounded p-1 text-stone-400 hover:bg-stone-200" aria-label="Bỏ chọn">
+          <button onClick={onClear} className="rounded p-1 text-neutral-ink-400 hover:bg-stone-200" aria-label="Bỏ chọn">
             <X size={14} />
           </button>
         </div>
@@ -53,7 +53,7 @@ export function KinshipCalculator({ index, initialA, initialB, onShowPath }) {
             setA(bId);
             setB(aId);
           }}
-          className="rotate-90 self-center rounded-full border border-stone-300 p-2 text-stone-500 transition hover:bg-stone-100 sm:rotate-0"
+          className="rotate-90 self-center rounded-full border border-stone-300 p-2 text-neutral-ink-500 transition hover:bg-stone-100 sm:rotate-0"
           title="Đổi chỗ"
         >
           <ArrowLeftRight size={16} />
@@ -70,7 +70,7 @@ export function KinshipCalculator({ index, initialA, initialB, onShowPath }) {
               <button
                 key={r}
                 onClick={() => setRegion(r)}
-                className={`flex-1 rounded-md py-1.5 text-sm font-medium ${region === r ? 'bg-white text-lacquer-700 shadow' : 'text-stone-500'}`}
+                className={`flex-1 rounded-md py-1.5 text-sm font-medium ${region === r ? 'bg-surface text-accent-700 shadow' : 'text-neutral-ink-500'}`}
               >
                 {REGION_LABELS[r]}
               </button>
@@ -79,23 +79,23 @@ export function KinshipCalculator({ index, initialA, initialB, onShowPath }) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border-2 border-lacquer-600/30 bg-lacquer-50 p-4 text-center">
-              <p className="text-xs text-stone-500">{A.fullName} gọi {B.fullName} là</p>
-              <p className="mt-1 text-2xl font-extrabold text-lacquer-700">{result.aCallsB[region]}</p>
+              <p className="text-xs text-neutral-ink-500">{A.fullName} gọi {B.fullName} là</p>
+              <p className="mt-1 text-2xl font-extrabold text-accent-700">{result.aCallsB[region]}</p>
             </div>
             <div className="rounded-xl border-2 border-lacquer-600/30 bg-lacquer-50 p-4 text-center">
-              <p className="text-xs text-stone-500">{B.fullName} gọi {A.fullName} là</p>
-              <p className="mt-1 text-2xl font-extrabold text-lacquer-700">{result.bCallsA[region]}</p>
+              <p className="text-xs text-neutral-ink-500">{B.fullName} gọi {A.fullName} là</p>
+              <p className="mt-1 text-2xl font-extrabold text-accent-700">{result.bCallsA[region]}</p>
             </div>
           </div>
           {!/^(Vợ|Chồng|Chính)/.test(result.aCallsB[region]) && (
-            <p className="mt-2 text-center text-sm text-stone-600">
+            <p className="mt-2 text-center text-sm text-neutral-ink-600">
               Khi trò chuyện: <b>{A.fullName}</b> xưng “{speech(result.bCallsA[region])}”, gọi “{speech(result.aCallsB[region])}”.
             </p>
           )}
 
           <div className="mt-4 hidden overflow-x-auto rounded-lg border border-stone-200 sm:block">
           <table className="w-full min-w-[420px] text-sm">
-            <thead className="bg-stone-100 text-xs text-stone-500">
+            <thead className="bg-stone-100 text-xs text-neutral-ink-500">
               <tr>
                 <th className="px-3 py-1.5 text-left">Vùng miền</th>
                 <th className="px-3 py-1.5 text-left">A gọi B</th>
@@ -105,7 +105,7 @@ export function KinshipCalculator({ index, initialA, initialB, onShowPath }) {
             <tbody>
               {REGIONS.map((r) => (
                 <tr key={r} className={`border-t border-stone-100 ${r === region ? 'bg-amber-50' : ''}`}>
-                  <td className="px-3 py-1.5 text-stone-500">{REGION_LABELS[r]}</td>
+                  <td className="px-3 py-1.5 text-neutral-ink-500">{REGION_LABELS[r]}</td>
                   <td className="px-3 py-1.5 font-medium">{result.aCallsB[r]}</td>
                   <td className="px-3 py-1.5 font-medium">{result.bCallsA[r]}</td>
                 </tr>
@@ -161,7 +161,7 @@ function RelationPath({ index, ids, lcaId }) {
   const people = (ids ?? []).map((id) => index.byId.get(id)).filter(Boolean);
   if (people.length < 2) return null;
   return (
-    <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+    <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
       <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] text-gold-600 uppercase">
         <Users size={13} /> Đường quan hệ
       </p>
@@ -177,7 +177,7 @@ function RelationPath({ index, ids, lcaId }) {
                   isLca
                     ? 'border-[#2f8a5b]/40 bg-[#e9f6ef] font-semibold text-[#1f6b45]'
                     : isEnd
-                      ? 'border-lacquer-200 bg-lacquer-50 font-semibold text-lacquer-800'
+                      ? 'border-lacquer-200 bg-lacquer-50 font-semibold text-accent-800'
                       : 'border-line bg-paper/60 text-[#5b4e41]'
                 }`}
               >

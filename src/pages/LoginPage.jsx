@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, U
 import { canChiYear, solarToLunar, todayVN, weekdayVN } from '@shared/lunar.js';
 import { api, auth } from '../api.js';
 import Seal from '../components/Seal.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 /**
  * Trang đăng nhập – phong cách neumorphism (soft UI).
@@ -49,6 +50,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
 
   return (
     <div className="neu-scope relative flex min-h-full items-center justify-center overflow-hidden p-4 sm:p-8">
+      <ThemeToggle className="absolute top-3 right-3 z-10 sm:top-5 sm:right-5" />
       {/* Nền: mảng sáng trôi chậm + họa tiết chấm */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="blob top-[-12%] left-[-8%] h-[42vw] w-[42vw] bg-[radial-gradient(circle,#f8cf96,transparent_65%)]" />
@@ -67,15 +69,15 @@ export default function LoginPage({ clanName, onLoggedIn }) {
           <div className="relative flex items-center gap-3">
             <Seal size={40} />
             <div className="leading-tight">
-              <p className="text-[10px] font-semibold tracking-[0.3em] text-lacquer-700 uppercase">Gia phả</p>
-              <p className="font-serif text-lg font-bold text-lacquer-900">{clanName}</p>
+              <p className="text-[10px] font-semibold tracking-[0.3em] text-accent-700 uppercase">Gia phả</p>
+              <p className="font-serif text-lg font-bold text-accent-900">{clanName}</p>
             </div>
           </div>
 
           <Emblem />
 
           <div>
-            <h2 className="font-serif text-[32px] leading-[1.2] font-bold text-lacquer-900">
+            <h2 className="font-serif text-[32px] leading-[1.2] font-bold text-accent-900">
               <span className="line-reveal">
                 <span style={{ animationDelay: '0.35s' }}>Uống nước nhớ nguồn,</span>
               </span>
@@ -88,12 +90,12 @@ export default function LoginPage({ clanName, onLoggedIn }) {
             </p>
             <div className="mt-6 flex items-center gap-3">
               <div className="neu-raised-sm float rounded-2xl px-4 py-2.5 text-center">
-                <p className="text-[9px] font-bold tracking-[0.22em] text-lacquer-700 uppercase">Âm lịch</p>
-                <p className="font-serif text-[26px] leading-none font-bold text-lacquer-900">{l.day}</p>
+                <p className="text-[9px] font-bold tracking-[0.22em] text-accent-700 uppercase">Âm lịch</p>
+                <p className="font-serif text-[26px] leading-none font-bold text-accent-900">{l.day}</p>
                 <p className="mt-0.5 text-[11px] text-[#6b5d4f]">Tháng {l.month}</p>
               </div>
               <div className="text-[13px] leading-snug text-[#6b5d4f]">
-                <p className="font-semibold text-lacquer-900">Năm {canChiYear(l.year)}</p>
+                <p className="font-semibold text-accent-900">Năm {canChiYear(l.year)}</p>
                 <p>
                   {weekdayVN(t)}, {t.day}/{t.month}/{t.year}
                 </p>
@@ -108,13 +110,13 @@ export default function LoginPage({ clanName, onLoggedIn }) {
           <div className="login-brand-panel mb-6 flex items-center gap-3 rounded-2xl border border-lacquer-200 p-3 lg:hidden">
             <Seal size={42} />
             <div className="leading-tight">
-              <p className="text-[10px] font-semibold tracking-[0.3em] text-lacquer-700 uppercase">Gia phả</p>
-              <p className="font-serif text-lg font-bold text-lacquer-900">{clanName}</p>
+              <p className="text-[10px] font-semibold tracking-[0.3em] text-accent-700 uppercase">Gia phả</p>
+              <p className="font-serif text-lg font-bold text-accent-900">{clanName}</p>
             </div>
           </div>
 
           <div className="stagger">
-            <p className="text-xs font-semibold tracking-[0.18em] text-lacquer-600 uppercase">Chào mừng con cháu trở về</p>
+            <p className="text-xs font-semibold tracking-[0.18em] text-accent-600 uppercase">Chào mừng con cháu trở về</p>
             <h1 className="mt-2 font-serif text-[34px] leading-tight font-bold text-ink">Đăng nhập</h1>
             <p className="mt-2 text-sm text-[#6b5d4f]">Gia phả chỉ dành cho con cháu trong họ.</p>
           </div>
@@ -150,7 +152,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
                 <button
                   type="button"
                   onClick={() => setShow((s) => !s)}
-                  className="neu-chip flex h-9 w-9 items-center justify-center rounded-xl text-[#8a7b69] hover:text-lacquer-700"
+                  className="neu-chip flex h-9 w-9 items-center justify-center rounded-xl text-[#8a7b69] hover:text-accent-700"
                   aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   aria-pressed={show}
                 >
@@ -181,7 +183,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
                 </button>
                 <span className="text-sm whitespace-nowrap text-[#5b4e41]">Ghi nhớ đăng nhập</span>
               </label>
-              <button type="button" onClick={() => setForgot((f) => !f)} className="shrink-0 text-sm font-medium whitespace-nowrap text-lacquer-700 hover:underline">
+              <button type="button" onClick={() => setForgot((f) => !f)} className="shrink-0 text-sm font-medium whitespace-nowrap text-accent-700 hover:underline">
                 Quên mật khẩu?
               </button>
             </div>
@@ -211,7 +213,7 @@ function NeuField({ icon: Icon, label, value, onChange, type = 'text', trailing,
   const id = useId();
   return (
     <div className={`neu-field group relative flex h-[58px] items-center rounded-2xl pr-2.5 pl-4 ${error ? 'is-error' : ''}`}>
-      <Icon size={18} className="shrink-0 text-[#a3957f] transition-colors duration-200 group-focus-within:text-lacquer-600" />
+      <Icon size={18} className="shrink-0 text-[#a3957f] transition-colors duration-200 group-focus-within:text-accent-600" />
       <div className="relative ml-3 h-full flex-1">
         <input
           id={id}
@@ -230,7 +232,7 @@ function NeuField({ icon: Icon, label, value, onChange, type = 'text', trailing,
         />
         <label
           htmlFor={id}
-          className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[15px] text-[#8a7b69] transition-all duration-200 ease-out peer-focus:top-[13px] peer-focus:text-[11px] peer-focus:font-semibold peer-focus:tracking-wide peer-focus:text-lacquer-700 peer-[:not(:placeholder-shown)]:top-[13px] peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:tracking-wide"
+          className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[15px] text-[#8a7b69] transition-all duration-200 ease-out peer-focus:top-[13px] peer-focus:text-[11px] peer-focus:font-semibold peer-focus:tracking-wide peer-focus:text-accent-700 peer-[:not(:placeholder-shown)]:top-[13px] peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:tracking-wide"
         >
           {label}
         </label>

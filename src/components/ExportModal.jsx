@@ -148,7 +148,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
               <div className="grid gap-2">
                 {scopes.map((s) => (
                   <Choice key={s.id} active={scope === s.id} onClick={() => setScope(s.id)} className="flex items-center gap-3 px-3.5 py-2.5">
-                    <s.icon size={17} className="shrink-0 text-lacquer-600" />
+                    <s.icon size={17} className="shrink-0 text-accent-600" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{s.label}</span>
                   </Choice>
                 ))}
@@ -157,7 +157,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
             </Section>
           ) : (
             <p className="flex items-start gap-2 rounded-2xl bg-paper px-4 py-3 text-xs leading-relaxed text-muted">
-              <Users size={15} className="mt-0.5 shrink-0 text-lacquer-600" />
+              <Users size={15} className="mt-0.5 shrink-0 text-accent-600" />
               <span>
                 In <b className="text-ink">toàn bộ gia phả</b>. Muốn in riêng một nhánh, hãy mở chi tiết người đứng đầu nhánh rồi chọn In nhánh, hoặc mở trang Chi / Nhánh.
               </span>
@@ -168,7 +168,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
             <div className="grid grid-cols-3 gap-2">
               {FORMATS.map((f) => (
                 <Choice key={f.id} active={format === f.id} onClick={() => setFormat(f.id)} className="flex flex-col items-center gap-1 px-2 py-3 text-center">
-                  <f.icon size={20} className={format === f.id ? 'text-lacquer-600' : 'text-[#a3957f]'} />
+                  <f.icon size={20} className={format === f.id ? 'text-accent-600' : 'text-[#a3957f]'} />
                   <span className="text-sm font-semibold text-ink">{f.label}</span>
                   <span className="text-[11px] leading-tight text-muted">{f.desc}</span>
                 </Choice>
@@ -194,7 +194,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
                   aria-checked={orientation === o.id}
                   onClick={() => setOrientation(o.id)}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[13px] font-medium transition ${
-                    orientation === o.id ? 'bg-white text-lacquer-700 shadow-sm' : 'text-muted hover:text-ink'
+                    orientation === o.id ? 'bg-surface text-accent-700 shadow-sm' : 'text-muted hover:text-ink'
                   }`}
                 >
                   <o.icon size={15} /> {o.label}
@@ -238,7 +238,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
           <button
             type="button"
             onClick={() => preview.url && setZoom(true)}
-            className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-[repeating-conic-gradient(#f1ebe1_0_25%,#f7f2ea_0_50%)] [background-size:18px_18px] p-4"
+            className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-line print-preview-background [background-size:18px_18px] p-4"
             title="Bấm để phóng to"
           >
             {preview.url && (
@@ -250,7 +250,7 @@ export default function ExportModal({ index, currentRootId, selectedId, onClose 
               />
             )}
             {preview.error && <span className="text-sm text-red-600">{preview.error.message}</span>}
-            <span className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+            <span className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-[#2d241c]/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
               <Maximize2 size={12} /> Phóng to
             </span>
           </button>
@@ -291,7 +291,7 @@ function Section({ n, title, aside, children }) {
   return (
     <section>
       <div className="mb-2 flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lacquer-100 text-[11px] font-bold text-lacquer-700">{n}</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lacquer-100 text-[11px] font-bold text-accent-700">{n}</span>
         <h3 className="flex-1 text-sm font-semibold text-ink">{title}</h3>
         {aside && <span className="text-[11px] text-muted tabular-nums">{aside}</span>}
       </div>
@@ -308,7 +308,7 @@ function Choice({ active, onClick, className = '', children }) {
       aria-checked={active}
       onClick={onClick}
       className={`rounded-2xl border text-left transition duration-200 active:scale-[0.98] ${
-        active ? 'border-lacquer-500 bg-lacquer-50 shadow-[0_0_0_3px_rgb(253_236_214)]' : 'border-line bg-white hover:-translate-y-0.5 hover:border-lacquer-200'
+        active ? 'border-lacquer-500 bg-lacquer-50 shadow-[0_0_0_3px_rgb(253_236_214)]' : 'border-line bg-surface hover:-translate-y-0.5 hover:border-lacquer-200'
       } ${className}`}
     >
       {children}

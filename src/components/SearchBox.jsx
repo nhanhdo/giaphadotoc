@@ -35,8 +35,8 @@ export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên
 
   const header = variant === 'header';
   const inputCls = header
-    ? 'h-10 w-full rounded-full border border-white/10 bg-white/10 pr-12 pl-10 text-sm text-white outline-none transition placeholder:text-gold-100/50 focus:border-gold-300/60 focus:bg-white focus:text-ink focus:placeholder:text-[#b5a894]'
-    : 'h-10 w-full rounded-xl border border-[#e3d8c5] bg-white pr-3 pl-10 text-sm text-ink outline-none transition placeholder:text-[#b5a894] focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50';
+    ? 'h-10 w-full rounded-full border border-white/10 bg-white/10 pr-12 pl-10 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-gold-300/60 focus:bg-surface focus:text-ink focus:placeholder:text-[#b5a894]'
+    : 'h-10 w-full rounded-xl border border-[#e3d8c5] bg-surface pr-3 pl-10 text-sm text-ink outline-none transition placeholder:text-[#b5a894] focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50';
 
   return (
     <div ref={boxRef} className={`group relative ${className}`}>
@@ -74,7 +74,7 @@ export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên
         </kbd>
       )}
       {open && q && (
-        <ul className="pop-in absolute z-50 mt-2 max-h-96 w-full min-w-80 overflow-y-auto rounded-2xl border border-[#eadfcb] bg-white p-1.5 shadow-[var(--shadow-float)]">
+        <ul className="pop-in absolute z-50 mt-2 max-h-96 w-full min-w-80 overflow-y-auto rounded-2xl border border-[#eadfcb] bg-surface p-1.5 shadow-[var(--shadow-float)]">
           {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-[#a3957f]">Không tìm thấy “{q}”</li>}
           {results.map((m, i) => (
             <li

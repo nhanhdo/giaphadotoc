@@ -81,7 +81,7 @@ export default function AccountsPage() {
               onClick={() => setRoleFilter(role)}
               aria-pressed={roleFilter === role}
               className={`lift rounded-2xl border p-4 text-left ${
-                roleFilter === role ? 'route-chip shadow-sm' : 'border-line bg-white hover:border-lacquer-200'
+                roleFilter === role ? 'route-chip shadow-sm' : 'border-line bg-surface hover:border-lacquer-200'
               }`}
             >
               <p className="text-xs font-medium text-muted">{label}</p>
@@ -90,7 +90,7 @@ export default function AccountsPage() {
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-soft)]">
+        <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-soft)]">
           <div className="flex items-center gap-3 border-b border-line p-4">
             <div className="relative w-full sm:max-w-sm">
               <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-[#b5a894]" />
@@ -98,12 +98,12 @@ export default function AccountsPage() {
             </div>
           </div>
           <ErrorBox error={error} />
-          {!users && !error && <Loader2 className="mx-auto my-10 animate-spin text-lacquer-500" />}
+          {!users && !error && <Loader2 className="mx-auto my-10 animate-spin text-accent-500" />}
           {users && (
             <>
             <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-4 xl:hidden">
               {filtered.map((u) => (
-                <div key={u.id} className={`rounded-2xl border border-line bg-white p-4 ${u.isActive ? '' : 'opacity-60'}`}>
+                <div key={u.id} className={`rounded-2xl border border-line bg-surface p-4 ${u.isActive ? '' : 'opacity-60'}`}>
                   <div className="flex items-start gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lacquer-500 to-lacquer-700 font-serif text-lg font-bold text-white">
                       {initial(u.displayName)}
@@ -183,7 +183,7 @@ export default function AccountsPage() {
                     </td>
                     <td className="px-5 py-3">
                       {u.memberId ? (
-                        <button className="flex items-center gap-1.5 font-serif text-ink hover:text-lacquer-700" onClick={() => app.showOnTree([u.memberId], { select: true })}>
+                        <button className="flex items-center gap-1.5 font-serif text-ink hover:text-accent-700" onClick={() => app.showOnTree([u.memberId], { select: true })}>
                           <Link2 size={13} className="text-muted" /> {u.memberName}
                         </button>
                       ) : (
@@ -239,7 +239,7 @@ export default function AccountsPage() {
 
 function IconBtn({ icon: Icon, title, onClick }) {
   return (
-    <button onClick={onClick} title={title} aria-label={title} className="rounded-lg p-2 text-muted transition hover:bg-lacquer-50 hover:text-lacquer-700">
+    <button onClick={onClick} title={title} aria-label={title} className="rounded-lg p-2 text-muted transition hover:bg-lacquer-50 hover:text-accent-700">
       <Icon size={16} />
     </button>
   );
@@ -362,7 +362,7 @@ function UserFormModal({ user, isSelf, index, onClose, onSaved }) {
         <Field label="Liên kết với người trên cây gia phả" hint="Thành viên chỉ được đề xuất chỉnh sửa trong nhánh của người được liên kết">
           {member ? (
             <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3 py-2">
-              <Link2 size={15} className="text-lacquer-600" />
+              <Link2 size={15} className="text-accent-600" />
               <span className="flex-1 font-serif font-semibold text-ink">
                 {member.fullName} <span className="font-sans text-xs font-normal text-muted">· đời {member.generation}</span>
               </span>

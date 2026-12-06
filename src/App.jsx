@@ -185,7 +185,7 @@ function AuthedApp({ user, clanName, onLogout }) {
     page = (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6">
         <Seal size={56} />
-        <p className="font-serif text-xl text-lacquer-800">Chưa kết nối được máy chủ</p>
+        <p className="font-serif text-xl text-accent-800">Chưa kết nối được máy chủ</p>
         <p className="max-w-md text-center text-sm text-muted">{loadError.message}</p>
         <Button variant="secondary" onClick={reloadAll}>
           Thử lại
@@ -201,7 +201,7 @@ function AuthedApp({ user, clanName, onLogout }) {
   else if (route === '/kinship')
     page = (
       <PageFrame icon={GitCompare} title="Tính xưng hô" desc="Chọn 2 người bất kỳ – hệ thống tìm tổ tiên chung gần nhất và cho biết cách xưng hô theo 3 miền.">
-        <div className="rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
+        <div className="rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
           <KinshipCalculator index={index} onShowPath={(ids, lcaId) => ctx.showOnTree(ids, { path: true, focusId: lcaId })} />
         </div>
       </PageFrame>
@@ -217,7 +217,7 @@ function AuthedApp({ user, clanName, onLogout }) {
             : 'Theo dõi trạng thái các đề xuất bạn đã gửi. Để gửi đề xuất mới, mở chi tiết một người trong nhánh của bạn.'
         }
       >
-        <div className="rounded-3xl border border-line bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
+        <div className="rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
           <SuggestionsPanel user={user} onChanged={afterChange} />
         </div>
       </PageFrame>

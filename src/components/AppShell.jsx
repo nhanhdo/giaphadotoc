@@ -7,6 +7,7 @@ import { ROLE_LABEL, useApp } from '../context.js';
 import { navigate } from '../lib/router.js';
 import { useIsDesktop } from '../lib/useMedia.js';
 import Seal from './Seal.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import SearchBox from './SearchBox.jsx';
 import MemorialPanel from './MemorialPanel.jsx';
 import ChangePasswordModal from './ChangePasswordModal.jsx';
@@ -102,7 +103,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
   return (
     <div className="app-palette flex h-full flex-col" data-tone={currentItem.tone}>
       {/* ===== Topbar ===== */}
-      <header className="relative z-40 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-white/95 pr-2 backdrop-blur sm:h-16 sm:pr-4">
+      <header className="relative z-40 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface/95 pr-2 backdrop-blur sm:h-16 sm:pr-4">
         {!isDesktop && (
           <button
             onClick={() => setMobileOpen(true)}
@@ -124,7 +125,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
             <Seal size={isDesktop ? 38 : 34} />
           </span>
           <span className={`min-w-0 text-left leading-tight transition-all duration-300 ${sideCollapsed ? 'pointer-events-none -translate-x-2 opacity-0' : 'opacity-100'}`}>
-            <span className="block text-[10px] font-semibold tracking-[0.28em] whitespace-nowrap text-lacquer-600 uppercase">Gia phả</span>
+            <span className="block text-[10px] font-semibold tracking-[0.28em] whitespace-nowrap text-accent-600 uppercase">Gia phả</span>
             <span className="block truncate font-serif text-[15px] font-bold whitespace-nowrap text-ink sm:text-[16px]">{app.clanName}</span>
           </span>
         </button>
@@ -139,17 +140,18 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
           />
           <button
             onClick={() => setMobileSearch(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-muted transition active:scale-95 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition active:scale-95 lg:hidden"
             aria-label="Tìm kiếm"
           >
             <Search size={18} />
           </button>
+          <ThemeToggle />
           <div className="relative" ref={bellRef}>
             <button
               onClick={() => setShowMemorials((s) => !s)}
               aria-expanded={showMemorials}
               className={`relative flex h-10 w-10 items-center justify-center rounded-xl border transition active:scale-95 ${
-                showMemorials ? 'border-lacquer-300 bg-lacquer-50 text-lacquer-700' : 'border-line bg-white text-muted hover:border-lacquer-200 hover:text-ink'
+                showMemorials ? 'border-lacquer-300 bg-lacquer-50 text-accent-700' : 'border-line bg-surface text-muted hover:border-lacquer-200 hover:text-ink'
               }`}
               title="Ngày giỗ sắp tới"
               aria-label="Ngày giỗ sắp tới"
@@ -157,7 +159,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
               <Bell size={18} className={memorialSoon && !showMemorials ? 'bell-ring' : ''} />
               {memorialCount > 0 && (
                 <span
-                  className={`absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white ${
+                  className={`absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-surface ${
                     memorialSoon ? 'ping-dot bg-[#e0574a]' : 'bg-lacquer-500'
                   }`}
                 >
@@ -176,7 +178,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
             >
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lacquer-500 to-lacquer-700 font-serif text-sm font-bold text-white shadow-sm">
                 {initial(app.user.displayName)}
-                <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />
               </span>
               <span className="hidden text-left leading-tight md:block">
                 <span className="block max-w-52 truncate text-sm font-semibold text-ink">{app.user.displayName}</span>
@@ -185,7 +187,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
               <ChevronDown size={15} className={`hidden text-muted transition-transform duration-200 md:block ${userMenu ? 'rotate-180' : ''}`} />
             </button>
             {userMenu && (
-              <div className="pop-in absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-[var(--shadow-float)]">
+              <div className="pop-in absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-float)]">
                 <div className="flex items-center gap-3 px-3 py-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lacquer-500 to-lacquer-700 font-serif font-bold text-white">
                     {initial(app.user.displayName)}
@@ -224,9 +226,9 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
 
         {/* Thanh tìm kiếm toàn màn hình (mobile / tablet) */}
         {mobileSearch && (
-          <div className="sheet-in absolute inset-0 z-50 flex items-center gap-2 bg-white px-2 lg:hidden">
+          <div className="sheet-in absolute inset-0 z-50 flex items-center gap-2 bg-surface px-2 lg:hidden">
             <SearchBox index={app.index} autoFocus className="flex-1" placeholder="Tìm người trong họ…" onPick={pickPerson} />
-            <button onClick={() => setMobileSearch(false)} className="rounded-xl px-3 py-2 text-sm font-medium text-lacquer-700" aria-label="Đóng tìm kiếm">
+            <button onClick={() => setMobileSearch(false)} className="rounded-xl px-3 py-2 text-sm font-medium text-accent-700" aria-label="Đóng tìm kiếm">
               Hủy
             </button>
           </div>
@@ -237,7 +239,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
         {/* ===== Sidebar desktop ===== */}
         {isDesktop && (
           <aside
-            className="relative z-30 flex shrink-0 flex-col border-r border-line bg-white transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="relative z-30 flex shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width }}
           >
             <SidebarToggle collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
@@ -263,7 +265,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
             aria-hidden="true"
           />
           <aside
-            className={`drawer-left fixed inset-y-0 left-0 z-50 flex w-[min(84vw,300px)] flex-col bg-white shadow-[var(--shadow-float)] ${
+            className={`drawer-left fixed inset-y-0 left-0 z-50 flex w-[min(84vw,300px)] flex-col bg-surface shadow-[var(--shadow-float)] ${
               mobileOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
             aria-hidden={!mobileOpen}
@@ -271,7 +273,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
             <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
               <Seal size={36} />
               <div className="min-w-0 flex-1 leading-tight">
-                <p className="text-[10px] font-semibold tracking-[0.28em] text-lacquer-600 uppercase">Gia phả</p>
+                <p className="text-[10px] font-semibold tracking-[0.28em] text-accent-600 uppercase">Gia phả</p>
                 <p className="truncate font-serif text-[16px] font-bold text-ink">{app.clanName}</p>
               </div>
               <button onClick={() => setMobileOpen(false)} className="rounded-xl p-2 text-muted hover:bg-paper-dark" aria-label="Đóng menu">
@@ -298,7 +300,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
       )}
 
       {/* ===== Thanh điều hướng dưới đáy (điện thoại) ===== */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur md:hidden">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur md:hidden">
         <div className="grid h-16 grid-cols-5">
           {BOTTOM_NAV.map((n) => {
             const active = n.path === route;
@@ -323,7 +325,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
           >
             <span className="relative flex h-7 w-12 items-center justify-center rounded-full">
               <Menu size={19} />
-              {pendingCount > 0 && <span className="absolute top-0 right-2.5 h-2 w-2 rounded-full bg-[#e0574a] ring-2 ring-white" />}
+              {pendingCount > 0 && <span className="absolute top-0 right-2.5 h-2 w-2 rounded-full bg-[#e0574a] ring-2 ring-surface" />}
             </span>
             Thêm
           </button>
@@ -343,7 +345,7 @@ function SidebarToggle({ collapsed, onToggle }) {
       title={`${collapsed ? 'Mở rộng' : 'Thu gọn'} menu (Ctrl+B)`}
       aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
       aria-expanded={!collapsed}
-      className="group absolute top-5 -right-3.5 z-40 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-muted shadow-[0_2px_8px_-2px_rgb(45_36_28/0.25)] transition-all duration-200 hover:scale-110 hover:border-lacquer-300 hover:bg-lacquer-500 hover:text-white active:scale-95"
+      className="group absolute top-5 -right-3.5 z-40 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-[0_2px_8px_-2px_rgb(45_36_28/0.25)] transition-all duration-200 hover:scale-110 hover:border-lacquer-300 hover:bg-lacquer-500 hover:text-white active:scale-95"
     >
       <ChevronLeft size={15} strokeWidth={2.5} className={`transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`} />
     </button>
@@ -404,7 +406,7 @@ function SidebarNav({ items, route, collapsed, pendingCount, onExport }) {
             <Icon
               size={19}
               className={`relative shrink-0 transition-all duration-200 group-hover:scale-110 ${
-                active ? 'route-ink' : 'text-[#9a8b7a] group-hover:text-lacquer-600'
+                active ? 'route-ink' : 'text-[#9a8b7a] group-hover:text-accent-600'
               } ${collapsed ? 'translate-x-[4px]' : ''}`}
             />
             <span className={`relative flex-1 truncate text-left transition-all duration-200 ${collapsed ? 'pointer-events-none -translate-x-1 opacity-0' : ''}`}>
@@ -420,10 +422,10 @@ function SidebarNav({ items, route, collapsed, pendingCount, onExport }) {
               </span>
             )}
             {collapsed && (
-              <span className="nav-tip absolute left-full z-50 ml-4 rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white shadow-lg">
+              <span className="nav-tip absolute left-full z-50 ml-4 rounded-lg bg-[#2d241c] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white shadow-lg">
                 {n.label}
                 {badge > 0 && ` (${badge})`}
-                <span className="absolute top-1/2 -left-1 h-2 w-2 -translate-y-1/2 rotate-45 bg-ink" />
+                <span className="absolute top-1/2 -left-1 h-2 w-2 -translate-y-1/2 rotate-45 bg-[#2d241c]" />
               </span>
             )}
           </button>

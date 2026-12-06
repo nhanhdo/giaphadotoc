@@ -23,7 +23,7 @@ function PayloadView({ s }) {
     const cur = camelize(s.target);
     return (
       <table className="mt-2 w-full text-xs">
-        <thead className="text-stone-400">
+        <thead className="text-neutral-ink-400">
           <tr>
             <th className="text-left font-medium">Trường</th>
             <th className="text-left font-medium">Hiện tại</th>
@@ -33,8 +33,8 @@ function PayloadView({ s }) {
         <tbody>
           {Object.entries(p.changes).map(([k, v]) => (
             <tr key={k} className="border-t border-stone-100 align-top">
-              <td className="py-1 pr-2 text-stone-500">{LABELS[k] ?? k}</td>
-              <td className="py-1 pr-2 text-stone-400 line-through">{show(cur[k])}</td>
+              <td className="py-1 pr-2 text-neutral-ink-500">{LABELS[k] ?? k}</td>
+              <td className="py-1 pr-2 text-neutral-ink-400 line-through">{show(cur[k])}</td>
               <td className="py-1 font-medium text-green-700">{show(v)}</td>
             </tr>
           ))}
@@ -50,7 +50,7 @@ function PayloadView({ s }) {
       {Object.entries(m)
         .filter(([k]) => !['fullName', 'gender'].includes(k))
         .map(([k, v]) => (
-          <span key={k} className="ml-2 text-stone-500">
+          <span key={k} className="ml-2 text-neutral-ink-500">
             {LABELS[k] ?? k}: {show(v)}
           </span>
         ))}
@@ -102,7 +102,7 @@ export default function SuggestionsPanel({ user, onChanged }) {
             key={v}
             onClick={() => setStatus(v)}
             aria-pressed={status === v}
-            className={`min-h-10 shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${status === v ? 'route-action-selected' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`}
+            className={`min-h-10 shrink-0 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${status === v ? 'route-action-selected' : 'bg-stone-100 text-neutral-ink-600 hover:bg-stone-200'}`}
           >
             {l}
           </button>
@@ -112,7 +112,7 @@ export default function SuggestionsPanel({ user, onChanged }) {
       {loading && <LoadingSpinner className="min-h-36" label="Đang tải đề xuất…" />}
       {items?.length === 0 && (
         <div className="flex flex-col items-center px-4 py-10 text-center">
-          <span className="float flex h-14 w-14 items-center justify-center rounded-2xl bg-lacquer-50 text-lacquer-500">
+          <span className="float flex h-14 w-14 items-center justify-center rounded-2xl bg-lacquer-50 text-accent-500">
             <Inbox size={26} />
           </span>
           <p className="mt-4 font-semibold text-ink">
@@ -139,14 +139,14 @@ export default function SuggestionsPanel({ user, onChanged }) {
               <span>
                 cho <b>{s.target?.full_name}</b>
               </span>
-              <span className="ml-auto text-xs text-stone-400">
+              <span className="ml-auto text-xs text-neutral-ink-400">
                 {s.proposerName} · {new Date(s.createdAt).toLocaleString('vi-VN')}
               </span>
             </div>
-            {s.reason && <p className="mt-1 text-xs text-stone-500 italic">Lý do: {s.reason}</p>}
+            {s.reason && <p className="mt-1 text-xs text-neutral-ink-500 italic">Lý do: {s.reason}</p>}
             <PayloadView s={s} />
             {s.reviewNote && (
-              <p className="mt-2 text-xs text-stone-500">
+              <p className="mt-2 text-xs text-neutral-ink-500">
                 Phản hồi của {s.reviewerName}: {s.reviewNote}
               </p>
             )}

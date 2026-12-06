@@ -10,7 +10,7 @@
   justify-content: center;
   gap: 0.625rem;
   color: var(--spinner-text);
-  color: light-dark(var(--spinner-text), var(--color-gold-100));
+  color: light-dark(var(--spinner-text), var(--color-ink));
   text-align: center;
   font-size: 0.875rem;
   line-height: 1.45;
@@ -61,7 +61,6 @@
   z-index: 60;
   gap: 0.875rem;
   padding: 1rem;
-  color-scheme: light dark;
   background-color: rgb(251 248 243 / 0.86);
   background-color: light-dark(rgb(251 248 243 / 0.86), rgb(45 36 28 / 0.88));
   backdrop-filter: blur(5px);

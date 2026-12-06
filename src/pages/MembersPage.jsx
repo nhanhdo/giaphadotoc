@@ -7,7 +7,7 @@ import { Badge, Button, inputCls, PageHeading } from '../components/ui.jsx';
 import MemberDrawer from '../components/MemberDrawer.jsx';
 
 const PAGE_SIZES = [5, 10, 25, 50];
-const selCls = 'rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-lacquer-500 focus:ring-4 focus:ring-lacquer-100';
+const selCls = 'rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition focus:border-lacquer-500 focus:ring-4 focus:ring-lacquer-100';
 
 export default function MembersPage() {
   const app = useApp();
@@ -71,7 +71,7 @@ export default function MembersPage() {
             )}
           </PageHeading>
 
-          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-soft)]">
+          <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-soft)]">
             <div className="flex flex-wrap items-center gap-2 border-b border-line p-3 sm:p-4">
               <div className="relative w-full min-w-60 flex-1 sm:w-auto">
                 <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-[#b5a894]" />
@@ -86,7 +86,7 @@ export default function MembersPage() {
                   <button
                     key={k}
                     onClick={() => setKind(k)}
-                    className={`flex-1 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap transition sm:flex-none ${kind === k ? 'bg-white text-lacquer-700 shadow-sm' : 'text-muted'}`}
+                    className={`flex-1 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap transition sm:flex-none ${kind === k ? 'bg-surface text-accent-700 shadow-sm' : 'text-muted'}`}
                   >
                     {l}
                   </button>
@@ -202,7 +202,7 @@ export default function MembersPage() {
                           app.showOnTree([m.id], { select: true });
                         }}
                         title="Xem trên cây"
-                        className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-lacquer-700"
+                        className="rounded-lg p-2 text-muted hover:bg-lacquer-50 hover:text-accent-700"
                       >
                         <Network size={16} />
                       </button>
@@ -232,7 +232,7 @@ export default function MembersPage() {
                       setPageSize(Number(e.target.value));
                       setPage(0);
                     }}
-                    className="rounded-lg border border-line bg-white px-2 py-1 text-sm text-ink outline-none focus:border-lacquer-400"
+                    className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-ink outline-none focus:border-lacquer-400"
                     aria-label="Số người mỗi trang"
                   >
                     {PAGE_SIZES.map((n) => (

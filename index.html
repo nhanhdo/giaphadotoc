@@ -6,6 +6,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('giapha.theme'); } catch {}
+        const mode = ['auto', 'light', 'dark'].includes(saved) ? saved : 'system';
+        const hour = Number(new Intl.DateTimeFormat('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh', hour: 'numeric', hourCycle: 'h23',
+        }).formatToParts(new Date()).find((part) => part.type === 'hour').value);
+        const dark = mode === 'auto' ? hour < 6 || hour >= 18
+          : mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : mode === 'dark';
+        document.documentElement.dataset.themePreference = mode;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1917' : '#ffffff';
+      })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%2212%22 fill=%22%23a5621f%22/><rect x=%229%22 y=%229%22 width=%2246%22 height=%2246%22 rx=%228%22 fill=%22none%22 stroke=%22%23fdf3de%22 stroke-width=%222%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2232%22 font-family=%22serif%22 fill=%22%23f5e6b8%22>譜</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

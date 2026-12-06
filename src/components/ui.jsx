@@ -27,14 +27,14 @@ export function Modal({ title, icon, onClose, children, footer, width = 'max-w-l
   return (
     <div className="backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-[#2b2118]/45 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
-        className={`pop-in flex max-h-[94dvh] w-full ${width} flex-col overflow-hidden rounded-t-3xl border border-gold-300/40 bg-white shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl`}
+        className={`pop-in flex max-h-[94dvh] w-full ${width} flex-col overflow-hidden rounded-t-3xl border border-gold-300/40 bg-surface shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="pattern-border h-1 opacity-80" />
         <div className="flex items-center gap-3 border-b border-paper-dark bg-paper px-4 py-3.5 sm:px-6 sm:py-4">
           {icon && <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lacquer-700 text-gold-200">{icon}</span>}
-          <h2 className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-lacquer-800 sm:text-lg">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-stone-400 transition hover:bg-paper-dark hover:text-ink" aria-label="Đóng">
+          <h2 className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-accent-800 sm:text-lg">{title}</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-neutral-ink-400 transition hover:bg-paper-dark hover:text-ink" aria-label="Đóng">
             <X size={18} />
           </button>
         </div>
@@ -52,11 +52,11 @@ export function Modal({ title, icon, onClose, children, footer, width = 'max-w-l
 export function Button({ variant = 'primary', className = '', ...p }) {
   const v = {
     primary: 'bg-lacquer-700 text-white shadow-sm hover:bg-lacquer-800 disabled:bg-stone-300 disabled:shadow-none',
-    secondary: 'bg-white text-ink border border-[#e3d8c5] hover:border-gold-400 hover:bg-gold-100/40',
+    secondary: 'bg-surface text-ink border border-[#e3d8c5] hover:border-gold-400 hover:bg-gold-100/40',
     add: 'button-add',
     danger: 'button-delete',
     ghost: 'text-[#6b5d4f] hover:bg-paper-dark',
-    gold: 'bg-gradient-to-b from-gold-300 to-gold-400 text-lacquer-900 shadow-sm hover:from-gold-200 hover:to-gold-300',
+    gold: 'bg-gradient-to-b from-gold-300 to-gold-400 text-[#573211] shadow-sm hover:from-gold-300 hover:to-gold-300',
   }[variant];
   return (
     <button
@@ -77,7 +77,7 @@ export function Field({ label, children, hint, className = '' }) {
 }
 
 export const inputCls =
-  'w-full rounded-xl border border-[#e3d8c5] bg-white px-3 py-2 text-sm text-ink outline-none transition placeholder:text-[#b5a894] focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50 disabled:bg-paper';
+  'w-full rounded-xl border border-[#e3d8c5] bg-surface px-3 py-2 text-sm text-ink outline-none transition placeholder:text-[#b5a894] focus:border-gold-400 focus:ring-4 focus:ring-gold-200/50 disabled:bg-paper';
 
 export function ErrorBox({ error }) {
   if (!error) return null;

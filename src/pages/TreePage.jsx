@@ -106,7 +106,7 @@ export default function TreePage({ request, visible = true }) {
   if (index.roots.length === 0)
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <p className="font-serif text-xl text-lacquer-800">Gia phả chưa có dữ liệu</p>
+        <p className="font-serif text-xl text-accent-800">Gia phả chưa có dữ liệu</p>
         <p className="text-sm text-muted">Bắt đầu bằng việc ghi danh vị thủy tổ của dòng họ.</p>
         {app.can('member:write') && (
           <Button variant="add" onClick={() => app.openForm('root', null)}>
@@ -140,7 +140,7 @@ export default function TreePage({ request, visible = true }) {
           aria-expanded={showFilters}
           aria-controls="tree-filters"
           onClick={() => setShowFilters((open) => !open)}
-          className="glass pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium route-ink hover:bg-white"
+          className="glass pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium route-ink hover:bg-surface"
         >
           <SlidersHorizontal size={16} aria-hidden="true" />
           Bộ lọc
@@ -200,7 +200,7 @@ export default function TreePage({ request, visible = true }) {
             aria-expanded={showMap}
             aria-controls="tree-overview"
             onClick={() => setShowMap((open) => !open)}
-            className={`flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition hover:bg-lacquer-50 ${showMap ? 'bg-lacquer-50 text-lacquer-800' : 'text-muted'}`}
+            className={`flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium transition hover:bg-lacquer-50 ${showMap ? 'bg-lacquer-50 text-accent-800' : 'text-muted'}`}
           >
             <Map size={15} aria-hidden="true" /> Bản đồ
           </button>
@@ -212,7 +212,7 @@ export default function TreePage({ request, visible = true }) {
                 setMaxGeneration(null);
                 refit();
               }}
-              className="flex min-h-9 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium text-lacquer-700 transition hover:bg-lacquer-50"
+              className="flex min-h-9 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium text-accent-700 transition hover:bg-lacquer-50"
             >
               <X size={13} /> Bỏ lọc
             </button>
@@ -244,7 +244,7 @@ export default function TreePage({ request, visible = true }) {
           [ChevronsDownUp, 'Thu gọn tất cả', collapseAll],
         ].map((item, i) =>
           item ? (
-            <button key={item[1]} onClick={item[2]} title={item[1]} aria-label={item[1]} className="grid size-11 place-items-center text-[#6b5d4f] transition hover:bg-lacquer-50 hover:text-lacquer-700">
+            <button key={item[1]} onClick={item[2]} title={item[1]} aria-label={item[1]} className="grid size-11 place-items-center text-[#6b5d4f] transition hover:bg-lacquer-50 hover:text-accent-700">
               {createElement(item[0], { size: 17 })}
             </button>
           ) : (
@@ -302,10 +302,10 @@ function FilterSelect({ icon: Icon, value, onChange, active, title, children }) 
     <label
       title={title}
       className={`relative flex min-h-9 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-xl py-1.5 pr-9 pl-2.5 text-[13px] whitespace-nowrap transition ${
-        active ? 'bg-lacquer-50 font-medium text-lacquer-800 ring-1 ring-lacquer-200' : 'text-[#5b4e41] hover:bg-paper-dark/70'
+        active ? 'bg-lacquer-50 font-medium text-accent-800 ring-1 ring-lacquer-200' : 'text-[#5b4e41] hover:bg-paper-dark/70'
       }`}
     >
-      <Icon size={15} aria-hidden="true" className={`shrink-0 ${active ? 'text-lacquer-600' : 'text-[#a3957f]'}`} />
+      <Icon size={15} aria-hidden="true" className={`shrink-0 ${active ? 'text-accent-600' : 'text-[#a3957f]'}`} />
       <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={title} className="min-w-0 cursor-pointer appearance-none truncate bg-transparent">
         {children}
       </select>

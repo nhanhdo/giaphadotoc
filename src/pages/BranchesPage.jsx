@@ -38,7 +38,7 @@ export default function BranchesPage() {
         </PageHeading>
         {error && <div role="alert"><ErrorBox error={error} /></div>}
         {branches.length ? (
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)]">
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-soft)]">
             {branches.map((branch) => {
               const founder = index.byId.get(branch.founderId);
               const parent = byId.get(branch.parentId);
@@ -79,7 +79,7 @@ export default function BranchesPage() {
             })}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">Gia phả chưa có chi hoặc nhánh nào.</p>
+          <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">Gia phả chưa có chi hoặc nhánh nào.</p>
         )}
       </div>
     </div>
