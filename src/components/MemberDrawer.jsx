@@ -61,8 +61,7 @@ const Row = ({ label, children }) =>
 function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
   const cls = {
     default: 'text-[#5b4e41] hover:bg-paper-dark',
-    danger: 'button-delete',
-    add: 'button-add',
+    danger: 'text-red-700 hover:bg-red-50',
     gold: 'bg-gold-100 text-lacquer-800 ring-1 ring-gold-300 hover:bg-gold-200',
   }[tone];
   return (
@@ -166,13 +165,13 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             <ActionButton icon={GitCompare} label="Xưng hô" onClick={() => onKinship(m)} />
             {canUseBranchActions && <ActionButton icon={Printer} label="In nhánh" onClick={() => openExport({ selectedId: m.id })} />}
             {canUseBranchActions && !isFounder && can('branch:write') && (
-              <ActionButton tone="add" icon={GitBranch} label={m.branch?.branchId ? 'Tách nhánh' : 'Khởi chi'} onClick={() => openBranchForm(m)} />
+              <ActionButton icon={GitBranch} label={m.branch?.branchId ? 'Tách nhánh' : 'Khởi chi'} onClick={() => openBranchForm(m)} />
             )}
             {canWrite && (
               <>
                 <ActionButton icon={Pencil} label="Sửa" onClick={() => onAction('edit', m)} />
-                <ActionButton tone="add" icon={Baby} label="Thêm con" onClick={() => onAction('child', m)} />
-                <ActionButton tone="add" icon={UserPlus} label={male ? 'Thêm vợ' : 'Thêm chồng'} onClick={() => onAction('spouse', m)} />
+                <ActionButton icon={Baby} label="Thêm con" onClick={() => onAction('child', m)} />
+                <ActionButton icon={UserPlus} label={male ? 'Thêm vợ' : 'Thêm chồng'} onClick={() => onAction('spouse', m)} />
                 <ActionButton icon={Trash2} label="Xóa" tone="danger" onClick={() => onAction('delete', m)} />
               </>
             )}
