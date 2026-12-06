@@ -85,6 +85,7 @@ export const api = {
   updateMember: (id, data) => request('PATCH', `/members/${id}`, data),
   deleteMember: (id) => request('DELETE', `/members/${id}`),
   addChild: (id, body) => request('POST', `/members/${id}/children`, body),
+  addRootParent: (id, body) => request('POST', `/members/${id}/parent`, body),
   addSpouse: (id, body) => request('POST', `/members/${id}/spouses`, body),
   updateMarriage: (id, body) => request('PATCH', `/relationships/marriages/${id}`, body),
   deleteMarriage: (id) => request('DELETE', `/relationships/marriages/${id}`),

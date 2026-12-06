@@ -14,6 +14,7 @@ const TITLES = {
   root: 'Thêm thủy tổ / người gốc',
   edit: 'Sửa thông tin',
   child: 'Thêm con',
+  parent: 'Bổ sung cha/mẹ',
   spouse: 'Thêm vợ / chồng',
   suggest: 'Đề xuất chỉnh sửa',
 };
@@ -111,7 +112,7 @@ function DateBlock({ prefix, label, f, set }) {
 }
 
 /**
- * mode: 'root' | 'edit' | 'child' | 'spouse' | 'suggest'
+ * mode: 'root' | 'edit' | 'child' | 'parent' | 'spouse' | 'suggest'
  * target: thành viên đang thao tác (chi tiết từ API /members/:id)
  */
 export default function MemberFormModal({ mode, target, onClose, onSaved }) {
@@ -171,6 +172,7 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
       if (mode === 'root') saved = await api.createMember(member);
       else if (mode === 'edit') saved = await api.updateMember(target.id, member);
       else if (mode === 'child') saved = await api.addChild(target.id, childBody);
+      else if (mode === 'parent') saved = await api.addRootParent(target.id, member);
       else if (mode === 'spouse') saved = await api.addSpouse(target.id, spouseBody);
       onSaved(saved);
     } catch (err) {
@@ -199,13 +201,13 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button variant={['root', 'child', 'spouse'].includes(mode) ? 'add' : 'primary'} type="submit" form="member-form" disabled={busy}>
+          <Button variant={['root', 'child', 'parent', 'spouse'].includes(mode) ? 'add' : 'primary'} type="submit" form="member-form" disabled={busy}>
             {busy ? (
               <LoadingSpinner variant="inline" label={mode === 'suggest' ? 'Đang gửi…' : 'Đang lưu…'} />
             ) : mode === 'suggest' ? (
               <><Send size={16} aria-hidden="true" /> Gửi đề xuất</>
             ) : (
-              <><Save size={16} aria-hidden="true" /> Lưu</>
+              <><Save size={16} aria-hidden="true" /> {mode === 'parent' ? 'Thêm và nối vào cây' : 'Lưu'}</>
             )}
           </Button>
         </>
@@ -213,6 +215,12 @@ export default function MemberFormModal({ mode, target, onClose, onSaved }) {
     >
       <ErrorBox error={error} />
       <form id="member-form" aria-busy={busy} onSubmit={submit} className="space-y-4">
+        {mode === 'parent' && (
+          <p className="rounded-xl border border-lacquer-200 bg-lacquer-50 p-3 text-sm leading-relaxed text-ink">
+            Hồ sơ mới sẽ là cha hoặc mẹ ruột của <strong>{target.fullName}</strong> và được đặt phía trên người này trên cây.
+            Hệ thống tự cập nhật đời của cả nhánh. Sau khi lưu, bạn có thể mở hồ sơ mới để thêm anh chị em bằng nút “Thêm con”.
+          </p>
+        )}
         {mode === 'suggest' && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
             <Field label="Loại đề xuất">

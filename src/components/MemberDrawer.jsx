@@ -170,6 +170,9 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             {canWrite && (
               <>
                 <ActionButton icon={Pencil} label="Sửa" onClick={() => onAction('edit', m)} />
+                {m.id === memberId && m.isLineage && m.lineageParentId == null && (
+                  <ActionButton icon={UserPlus} label="Bổ sung cha/mẹ" onClick={() => onAction('parent', m)} />
+                )}
                 <ActionButton icon={Baby} label="Thêm con" onClick={() => onAction('child', m)} />
                 <ActionButton icon={UserPlus} label={male ? 'Thêm vợ' : 'Thêm chồng'} onClick={() => onAction('spouse', m)} />
                 <ActionButton icon={Trash2} label="Xóa" tone="danger" onClick={() => onAction('delete', m)} />

@@ -277,7 +277,9 @@ function AuthedApp({ user, clanName, onLogout }) {
             setForm(null);
             afterChange();
             const newId = saved?.spouse?.id ?? saved?.id;
-            if (newId && mode !== 'edit' && route === '/tree') ctx.showOnTree([newId], { select: true });
+            if (newId && (mode === 'parent' || (mode !== 'edit' && route === '/tree'))) {
+              ctx.showOnTree([newId], { select: true });
+            }
           }}
         />
       )}
