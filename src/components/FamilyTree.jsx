@@ -254,9 +254,9 @@ const FamilyTree = forwardRef(function FamilyTree(
     styleLink(connections.select('.tree-link'));
     connections.select('.tree-link-flow')
       .classed('adopted', (l) => l.target.data.member?.lineageLinkType === 'adopted')
+      .classed('flow-female', (l) => l.target.data.member.gender === 'female')
       .style('--flow-start', (l) => `${arrivals.get(l.source.data.id) / flowPeriod * 100}%`)
-      .style('--flow-end', (l) => `${arrivals.get(l.target.data.id) / flowPeriod * 100}%`)
-      .style('--rainbow-delay', (_, i) => `${-(i % 7) * 3}s`);
+      .style('--flow-end', (l) => `${arrivals.get(l.target.data.id) / flowPeriod * 100}%`);
 
     // Nodes
     const cards = g.select('.nodes')

@@ -955,16 +955,17 @@ input::-ms-clear {
   [data-theme='dark'] .tree-svg .tree-link-flow:not(.adopted) {
     display: inline;
     fill: none;
-    stroke: #ffe1a6;
+    stroke: #a3d2f2;
     stroke-width: 2.6px;
     stroke-linecap: round;
     stroke-dasharray: 7 120;
     stroke-dashoffset: 7;
     opacity: 0.9;
     pointer-events: none;
-    animation:
-      tree-link-flow var(--tree-flow-period) linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite,
-      tree-link-rainbow 21s linear var(--rainbow-delay, 0s) infinite;
+    animation: tree-link-flow var(--tree-flow-period) linear(0, 0 var(--flow-start), 1 var(--flow-end), 1) infinite;
+  }
+  [data-theme='dark'] .tree-svg .tree-link-flow.flow-female:not(.adopted) {
+    stroke: #efaccb;
   }
   [data-theme='dark'] .tree-svg .tree-link-flow.on-path:not(.adopted) {
     opacity: 1;
@@ -984,15 +985,6 @@ input::-ms-clear {
 }
 @keyframes tree-link-flow {
   to { stroke-dashoffset: -100; }
-}
-@keyframes tree-link-rainbow {
-  0%, 100% { stroke: #eba4a7; }
-  14.286% { stroke: #edbc9b; }
-  28.571% { stroke: #efdd9e; }
-  42.857% { stroke: #b0dcb5; }
-  57.143% { stroke: #a3d2e8; }
-  71.429% { stroke: #adb9ed; }
-  85.714% { stroke: #d0aedf; }
 }
 @keyframes tree-toggle-glow {
   from { filter: drop-shadow(0 0 0 rgb(151 220 181 / 0)); }
