@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Baby, BookOpen, Calendar, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, Loader2, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
+  Baby, BookOpen, Calendar, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { upcomingMemorials } from '@shared/lunar.js';
 import { api } from '../api.js';
 import { useApp } from '../context.js';
+import LoadingSpinner from './LoadingSpinner.jsx';
 import { Badge, Button } from './ui.jsx';
 import { GENDER_LABEL, MARRIAGE_STATUS, fmtDateOrYear, fmtLunar, fmtSolar, lifeSpan, wifeRankLabel } from '../lib/format.js';
 
@@ -74,16 +75,17 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
 
 export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
   const { branches, can, openBranchForm, openExport } = useApp();
-  const [m, setM] = useState(null);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
+  const loading = !result || result.memberId !== memberId || result.reloadKey !== reloadKey;
+  const m = loading ? null : result.member;
+  const error = loading ? null : result.error;
 
   useEffect(() => {
     let alive = true;
-    setError(null);
     api
       .member(memberId)
-      .then((d) => alive && setM(d))
-      .catch((e) => alive && setError(e));
+      .then((member) => alive && setResult({ memberId, reloadKey, member }))
+      .catch((error) => alive && setResult({ memberId, reloadKey, error }));
     return () => {
       alive = false;
     };
@@ -111,14 +113,10 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
 
   return (
     <aside className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-surface shadow-[var(--shadow-float)]">
-      {!m && !error && (
-        <div className="flex flex-1 items-center justify-center text-gold-500">
-          <Loader2 className="animate-spin" />
-        </div>
-      )}
-      {error && <div className="p-6 text-red-600">{error.message}</div>}
-      {m && (
-        <>
+      {loading && <LoadingSpinner className="flex-1" label="Đang tải chi tiết thành viên…" />}
+      <div className="contents" aria-busy={loading}>
+        {error && <div className="p-6 text-red-600">{error.message}</div>}
+        {m && <>
           {/* Header */}
           <div className="relative overflow-hidden border-b border-[#eadfcb] bg-paper px-4 pt-6 pr-14 pb-5 sm:px-6 sm:pr-16">
             <div className={`absolute inset-x-0 top-0 h-1 ${male ? 'bg-male' : 'bg-female'} ${m.isAlive ? '' : 'opacity-60'}`} />
@@ -326,8 +324,8 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
               </Section>
             )}
           </div>
-        </>
-      )}
+        </>}
+      </div>
     </aside>
   );
 }
