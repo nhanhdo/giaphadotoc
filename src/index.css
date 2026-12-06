@@ -988,6 +988,6 @@ input::-ms-clear {
   85.714% { stroke: #d0aedf; }
 }
 @keyframes tree-toggle-glow {
-  from { filter: drop-shadow(0 0 0 rgb(255 223 174 / 0)); }
-  to { filter: drop-shadow(0 0 5px rgb(255 223 174 / 0.75)); }
+  from { filter: drop-shadow(0 0 0 rgb(151 220 181 / 0)); }
+  to { filter: drop-shadow(0 0 5px rgb(151 220 181 / 0.72)); }
 }
