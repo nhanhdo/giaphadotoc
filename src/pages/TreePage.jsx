@@ -21,6 +21,7 @@ export default function TreePage({ request, visible = true }) {
   const [showMap, setShowMap] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const treeRef = useRef(null);
+  const drawerRef = useRef(null);
 
   // người vừa bị xóa -> đóng drawer
   useEffect(() => {
@@ -41,7 +42,8 @@ export default function TreePage({ request, visible = true }) {
       });
       if (rootId && nodeIds.some((id) => id !== rootId && !ancestorsOf(index, id).includes(rootId))) setRootId(null);
       if (maxGeneration && nodeIds.some((id) => index.byId.get(id).generation > maxGeneration)) setMaxGeneration(null);
-      setPendingFocus(nodeIdFor(index, focusId ?? ids[0]));
+      const targetId = nodeIdFor(index, focusId ?? ids[0]);
+      if (targetId != null) setPendingFocus({ id: targetId });
     },
     [index, rootId, maxGeneration],
   );
@@ -61,7 +63,11 @@ export default function TreePage({ request, visible = true }) {
   // FamilyTree (component con) đã cập nhật bố cục trước effect này
   useEffect(() => {
     // chỉ zoom khi trang đang hiển thị (lúc ẩn kích thước SVG = 0)
-    if (visible && pendingFocus && treeRef.current?.focus(pendingFocus)) setPendingFocus(null);
+    if (!visible || !pendingFocus) return;
+    const rightInset = drawerRef.current?.offsetWidth ?? 0;
+    if (treeRef.current?.focus(pendingFocus.id, { keepScale: pendingFocus.keepScale, rightInset })) {
+      setPendingFocus(null);
+    }
   }, [visible, pendingFocus, collapsed, rootId, maxGeneration]);
 
   useEffect(() => {
@@ -128,7 +134,11 @@ export default function TreePage({ request, visible = true }) {
         highlightId={highlightId}
         pathIds={pathIds}
         dimGeneration={dimGeneration}
-        onSelect={setSelectedId}
+        onSelect={(id) => {
+          setSelectedId(id);
+          const targetId = nodeIdFor(index, id);
+          if (targetId != null) setPendingFocus({ id: targetId, keepScale: true });
+        }}
         onJumpToSpouse={(id) => { setSelectedId(id); reveal([id], id); }}
         onToggle={toggle}
         showMap={showMap}
@@ -278,6 +288,7 @@ export default function TreePage({ request, visible = true }) {
 
       {selectedId && (
         <MemberDrawer
+          drawerRef={drawerRef}
           memberId={selectedId}
           user={app.user}
           onClose={() => setSelectedId(null)}

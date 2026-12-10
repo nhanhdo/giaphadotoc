@@ -73,7 +73,7 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
   );
 }
 
-export default function MemberDrawer({ memberId, user, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
+export default function MemberDrawer({ drawerRef, memberId, user, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
   const { index, branches, can, openBranchForm, openExport, reloadTree, memberDetails } = useApp();
   const [avatarMemberId, setAvatarMemberId] = useState(null);
   const [result, setResult] = useState(null);
@@ -115,7 +115,7 @@ export default function MemberDrawer({ memberId, user, onClose, onNavigate, onSh
   const male = summary?.gender === 'male';
 
   return (
-    <aside className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-surface shadow-[var(--shadow-float)]">
+    <aside ref={drawerRef} className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-surface shadow-[var(--shadow-float)]">
       <div className="contents" aria-busy={loading}>
         {summary && (
           <div className="relative overflow-hidden border-b border-[#eadfcb] bg-paper px-4 pt-6 pr-14 pb-5 sm:px-6 sm:pr-16">

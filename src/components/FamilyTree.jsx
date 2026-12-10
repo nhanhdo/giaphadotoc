@@ -139,12 +139,28 @@ const FamilyTree = forwardRef(function FamilyTree(
     d3.select(svgRef.current).transition().duration(duration).call(zoomRef.current.transform, t);
   };
 
-  const focus = (id, scale = 1.05) => {
+  const focus = (id, { keepScale = false, rightInset = 0 } = {}) => {
     const p = posRef.current.get(id);
-    if (!p) return false;
     const { w, h } = viewport();
-    const t = d3.zoomIdentity.translate(w / 2 - p.x * scale, h / 2 - p.y * scale).scale(scale);
-    d3.select(svgRef.current).transition().duration(800).call(zoomRef.current.transform, t);
+    if (!p || !w || !h) return false;
+
+    const left = railWidth();
+    // Trên màn hình nhỏ, bảng chi tiết có thể che toàn bộ cây.
+    // Khi đó căn giữa vùng cây để thẻ hiện rõ lúc đóng bảng.
+    const right = w - rightInset > left + 48 ? w - rightInset : w;
+    const svg = d3.select(svgRef.current);
+    const currentScale = d3.zoomTransform(svg.node()).k;
+    const [minScale] = zoomRef.current.scaleExtent();
+    const scale = Math.max(minScale, Math.min(
+      keepScale ? currentScale : 1.05,
+      (right - left) / (NODE_W + 30),
+      h / (NODE_H + 30),
+    ));
+    const t = d3.zoomIdentity.translate((left + right) / 2 - p.x * scale, h / 2 - p.y * scale).scale(scale);
+    const zoom = zoomRef.current;
+    svg.interrupt();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) svg.call(zoom.transform, t);
+    else svg.transition().duration(keepScale ? DURATION : 800).call(zoom.transform, t);
     return true;
   };
 
