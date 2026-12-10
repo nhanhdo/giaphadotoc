@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bell, BellRing, CalendarPlus, Copy, Flower2 } from 'lucide-react';
 import { Button } from './ui.jsx';
-import { API_BASE } from '../api.js';
+import { CALENDAR_API_BASE } from '../api.js';
 import { fmtSolar } from '../lib/format.js';
 
 const NOTIFIED_KEY = 'giapha.memorialNotified';
@@ -28,8 +28,7 @@ export default function MemorialPanel({ data, user, onPick, onClose }) {
   const [copied, setCopied] = useState(false);
   const items = data?.items ?? [];
 
-  const base = API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
-  const icsUrl = `${base}/memorials/calendar.ics${user?.calendarToken ? `?token=${user.calendarToken}` : ''}`;
+  const icsUrl = `${CALENDAR_API_BASE}/memorials/calendar.ics${user?.calendarToken ? `?token=${user.calendarToken}` : ''}`;
 
   return (
     <div className="pop-in fixed inset-x-2 top-[60px] z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[420px] rounded-xl border border-stone-200 bg-surface shadow-2xl">

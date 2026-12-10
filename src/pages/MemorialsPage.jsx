@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BellRing, CalendarHeart, CalendarPlus, Check, Copy, Flower2, MapPin, Network } from 'lucide-react';
-import { api, API_BASE } from '../api.js';
+import { api, CALENDAR_API_BASE } from '../api.js';
 import { useApp } from '../context.js';
 import { fmtSolar } from '../lib/format.js';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
@@ -19,6 +19,24 @@ export default function MemorialsPage() {
   const [data, setData] = useState(null);
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const [copied, setCopied] = useState(false);
+  const [rotating, setRotating] = useState(false);
+  const [calendarStatus, setCalendarStatus] = useState('');
+
+  async function rotateCalendarLink() {
+    if (!window.confirm('Tạo link mới sẽ ngừng đồng bộ qua link cũ. Bạn sẽ cần cập nhật link trong ứng dụng lịch.')) return;
+    setRotating(true);
+    setCalendarStatus('');
+    try {
+      const { calendarToken } = await api.rotateCalendarToken();
+      app.onCalendarTokenChanged(calendarToken);
+      setCopied(false);
+      setCalendarStatus('Đã tạo link mới. Hãy cập nhật link trong ứng dụng lịch.');
+    } catch (error) {
+      setCalendarStatus(error.message);
+    } finally {
+      setRotating(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -39,8 +57,7 @@ export default function MemorialsPage() {
     return [...g.entries()];
   }, [data]);
 
-  const base = API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
-  const icsUrl = `${base}/memorials/calendar.ics?token=${app.user.calendarToken}`;
+  const icsUrl = `${CALENDAR_API_BASE}/memorials/calendar.ics?token=${app.user.calendarToken}`;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -176,6 +193,10 @@ export default function MemorialsPage() {
                 </Button>
               </div>
               <p className="mt-3 text-[11px] text-[#b5a894]">Link chứa mã riêng của tài khoản bạn – không chia sẻ công khai.</p>
+              <Button className="mt-2" variant="ghost" disabled={rotating} onClick={rotateCalendarLink}>
+                {rotating ? 'Đang tạo link…' : 'Thu hồi và tạo link mới'}
+              </Button>
+              <p role="status" className="mt-1 text-xs text-muted">{calendarStatus}</p>
             </Card>
             <Card icon={Flower2} title="Tục lệ áp dụng">
               <ul className="space-y-2 text-sm text-muted">

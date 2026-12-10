@@ -23,8 +23,8 @@ Khi chạy local, mọi request `/api` được Vite proxy sang `http://127.0.0.
 ## Deploy lên Vercel
 
 1. **Add New → Project**, chọn repo frontend (để trống Root Directory). Framework tự nhận là Vite; cấu hình nằm trong [vercel.json](vercel.json).
-2. Trong **Environment Variables**, thêm `VITE_API_URL = https://giapha-api.up.railway.app` (URL backend, không có `/api`). Biến này được nhúng vào lúc build, nên **mỗi lần đổi phải Redeploy**. Nếu quên biến này, build trên Vercel sẽ **dừng với thông báo lỗi rõ ràng** thay vì tạo ra một bản chạy không được.
-3. Sau khi có domain Vercel, cập nhật biến `CORS_ORIGIN` bên backend cho khớp, vd `https://<ten-app>.vercel.app,https://<ten-app>-*.vercel.app`.
+2. Vercel chuyển tiếp `/api/*` sang Railway theo [vercel.json](vercel.json) để cookie phiên đăng nhập dùng cùng origin với frontend. Khi đổi địa chỉ backend, cập nhật đích rewrite. Có thể đặt `VITE_API_URL` thành URL backend (không có `/api`) nếu cần phát hành link lịch giỗ trực tiếp từ Railway.
+3. Đặt `CORS_ORIGIN` bên backend thành origin của frontend (ví dụ `https://www.giaphadotoc.com`). Khi triển khai bản vá phiên đăng nhập, áp dụng migration backend trước, sau đó triển khai frontend. Các phiên cũ lưu token trong trình duyệt sẽ cần đăng nhập lại.
 
 ## Tính năng
 

@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, User } from 'lucide-react';
 import { canChiYear, solarToLunar, todayVN, weekdayVN } from '@shared/lunar.js';
-import { api, auth } from '../api.js';
+import { api } from '../api.js';
 import Seal from '../components/Seal.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 
@@ -30,8 +30,7 @@ export default function LoginPage({ clanName, onLoggedIn }) {
     setStatus('loading');
     setError(null);
     try {
-      const { token, user } = await api.login(username.trim(), password);
-      auth.save(token, remember);
+      const { user } = await api.login(username.trim(), password, remember);
       setStatus('success');
       // hiện dấu tích ~0.4s, thu thẻ lại, rồi mới vào ứng dụng
       setTimeout(() => setStatus('leaving'), 420);

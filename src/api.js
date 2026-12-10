@@ -1,43 +1,16 @@
-const TOKEN_KEY = 'giapha.token';
-
-/**
- * Gốc API. Dev: để trống → '/api' (Vite proxy sang localhost:4000).
- * Production (Vercel): đặt VITE_API_URL=https://<backend>.up.railway.app
- */
-export const API_BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`;
-
-/**
- * Token đăng nhập.
- *  - "Ghi nhớ đăng nhập": localStorage (giữ sau khi đóng trình duyệt)
- *  - Không ghi nhớ: sessionStorage (mất khi đóng tab – dùng cho máy dùng chung)
- */
-export const auth = {
-  get token() {
-    return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
-  },
-  set token(v) {
-    if (v) this.save(v, true);
-    else this.clear();
-  },
-  save(v, remember = true) {
-    this.clear();
-    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, v);
-  },
-  clear() {
-    localStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-  },
-};
+// Browser API calls stay same-origin so the HttpOnly session cookie works
+// with browsers that block third-party cookies.
+export const API_BASE = '/api';
+export const CALENDAR_API_BASE = `${(import.meta.env.VITE_API_URL || window.location.origin).replace(/\/+$/, '')}/api`;
 
 const OFFLINE_MSG = 'Không kết nối được máy chủ. Vui lòng thử lại sau giây lát.';
 
 async function request(method, url, body) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
   let res;
   try {
-    res = await fetch(`${API_BASE}${url}`, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    res = await fetch(`${API_BASE}${url}`, { method, headers, credentials: 'same-origin', body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
     const err = new Error(OFFLINE_MSG);
     err.status = 0;
@@ -47,8 +20,7 @@ async function request(method, url, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // Token hết hạn / tài khoản bị khóa -> báo App quay về trang đăng nhập
-    if (res.status === 401 && auth.token && url !== '/auth/login') {
-      auth.token = null;
+    if (res.status === 401 && url !== '/auth/login') {
       window.dispatchEvent(new Event('giapha:unauthorized'));
     }
     // Lỗi do proxy / máy chủ không phản hồi (không có thông điệp từ API) -> thông báo dễ hiểu thay vì "Lỗi 500"
@@ -69,7 +41,9 @@ const qs = (o) => {
 };
 
 export const api = {
-  login: (username, password) => request('POST', '/auth/login', { username, password }),
+  login: (username, password, remember) => request('POST', '/auth/login', { username, password, remember, session: 'cookie' }),
+  logout: () => request('POST', '/auth/logout', {}),
+  rotateCalendarToken: () => request('POST', '/auth/calendar-token', {}),
   me: () => request('GET', '/auth/me'),
   changePassword: (currentPassword, newPassword) => request('PATCH', '/auth/password', { currentPassword, newPassword }),
 

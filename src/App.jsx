@@ -1,6 +1,6 @@
 import { GitCompare, Inbox } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { api, auth } from './api.js';
+import { api } from './api.js';
 import { AppContext } from './context.js';
 import { buildIndex, resolveBranchHierarchy } from './lib/treeModel.js';
 import { navigate, useRoute } from './lib/router.js';
@@ -25,17 +25,19 @@ const ExportModal = lazy(() => import('./components/ExportModal.jsx'));
 
 export default function App() {
   const [user, setUser] = useState(null);
-  const [checking, setChecking] = useState(!!auth.token);
+  const [checking, setChecking] = useState(true);
   const [clanName, setClanName] = useState('Dòng họ');
 
   useEffect(() => {
     api.health().then((h) => setClanName(h.clanName)).catch(() => {});
-    if (auth.token)
-      api
-        .me()
-        .then((r) => setUser(r.user))
-        .catch(() => (auth.token = null))
-        .finally(() => setChecking(false));
+    api.me()
+      .then((r) => setUser(r.user))
+      .catch(() => {})
+      .finally(() => setChecking(false));
+    try {
+      localStorage.removeItem('giapha.token');
+      sessionStorage.removeItem('giapha.token');
+    } catch {}
     const onUnauthorized = () => setUser(null);
     window.addEventListener('giapha:unauthorized', onUnauthorized);
     return () => window.removeEventListener('giapha:unauthorized', onUnauthorized);
@@ -55,17 +57,22 @@ export default function App() {
     <AuthedApp
       user={user}
       clanName={clanName}
-      onLogout={() => {
-        auth.token = null;
-        setUser(null);
-        navigate('/');
+      onCalendarTokenChanged={(calendarToken) => setUser((current) => current && { ...current, calendarToken })}
+      onLogout={async () => {
+        try {
+          await api.logout();
+          setUser(null);
+          navigate('/');
+        } catch (error) {
+          window.alert(`Chưa thể đăng xuất. ${error.message}`);
+        }
       }}
     />
   );
 }
 
 /** Toàn bộ ứng dụng sau khi đăng nhập */
-function AuthedApp({ user, clanName, onLogout }) {
+function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
   const route = useRoute();
   const [treeData, setTreeData] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -137,6 +144,7 @@ function AuthedApp({ user, clanName, onLogout }) {
     () => ({
       user,
       clanName,
+      onCalendarTokenChanged,
       index,
       branches,
       memorials,
@@ -172,7 +180,7 @@ function AuthedApp({ user, clanName, onLogout }) {
         afterChange();
       },
     }),
-    [user, clanName, index, branches, memorials, reloadKey, lastDeletedId, can, reloadTree, reloadAll, afterChange],
+    [user, clanName, onCalendarTokenChanged, index, branches, memorials, reloadKey, lastDeletedId, can, reloadTree, reloadAll, afterChange],
   );
 
   const pendingCount = can('suggestion:review') ? (suggestions?.length ?? 0) : 0;
