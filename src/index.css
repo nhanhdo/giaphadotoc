@@ -1,47 +1,51 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Tông sáng ấm: kem – hổ phách – nâu gỗ (màu 'lacquer' giữ tên cũ để tương thích) */
-  --color-lacquer-50: #fff8ef;
-  --color-lacquer-100: #fdecd6;
-  --color-lacquer-200: #f8d9b0;
-  --color-lacquer-300: #efbd80;
-  --color-lacquer-400: #e0a158;
-  --color-lacquer-500: #d38b3c;
-  --color-lacquer-600: #bd7429;
-  --color-lacquer-700: #a5621f;
-  --color-lacquer-800: #7f4a17;
-  --color-lacquer-900: #573211;
+  /* Nền sáng trung tính và màu nhấn xanh ngọc. Giữ tên token lacquer để tương thích. */
+  --color-lacquer-50: #edf5f3;
+  --color-lacquer-100: #dff0eb;
+  --color-lacquer-200: #c4e0d9;
+  --color-lacquer-300: #acd2c9;
+  --color-lacquer-400: #5b9c91;
+  --color-lacquer-500: #117970;
+  --color-lacquer-600: #0e6f67;
+  --color-lacquer-700: #0e746d;
+  --color-lacquer-800: #105e59;
+  --color-lacquer-900: #124641;
   --color-gold-100: #fdf3de;
   --color-gold-200: #f8e3b6;
   --color-gold-300: #efcd85;
   --color-gold-400: #e2b04f;
   --color-gold-500: #c9922f;
   --color-gold-600: #9a6c1c;
-  --color-paper: #fbf8f3;
-  --color-paper-dark: #f3ece1;
-  --color-line: #eee6da;
-  --color-ink: #2d241c;
-  --color-muted: #7d6f60;
+  --color-paper: #f3f6f5;
+  --color-paper-dark: #e8efed;
+  --color-line: #d7e3de;
+  --color-ink: #172b2a;
+  --color-muted: #4c6360;
   --color-surface: #ffffff;
-  --color-accent-5: #d38b3c;
-  --color-accent-6: #bd7429;
-  --color-accent-7: #a5621f;
-  --color-accent-8: #7f4a17;
-  --color-accent-9: #573211;
-  --color-neutral-ink-4: #a8a29e;
-  --color-neutral-ink-5: #78716c;
-  --color-neutral-ink-6: #57534e;
-  --color-neutral-ink-7: #44403c;
-  --color-neutral-ink-8: #292524;
+  --color-accent-5: #117970;
+  --color-accent-6: #0e6f67;
+  --color-accent-7: #0b7068;
+  --color-accent-8: #105e59;
+  --color-accent-9: #124641;
+  --color-neutral-ink-4: #647a75;
+  --color-neutral-ink-5: #4c6360;
+  --color-neutral-ink-6: #405552;
+  --color-neutral-ink-7: #304744;
+  --color-neutral-ink-8: #223735;
+  --color-stone-50: #f4f7f6;
+  --color-stone-100: #e8efed;
+  --color-stone-200: #d7e3de;
+  --color-stone-300: #c1d1ca;
   --color-male: #3567a8; /* đã kiểm bằng dataviz validate_palette.js */
   --color-female: #d66a92;
 
   --font-sans: 'Be Vietnam Pro', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
   --font-serif: 'Noto Serif', Cambria, 'Times New Roman', serif;
 
-  --shadow-soft: 0 1px 2px rgb(45 36 28 / 0.04), 0 4px 16px -6px rgb(45 36 28 / 0.12);
-  --shadow-float: 0 2px 6px rgb(45 36 28 / 0.06), 0 16px 40px -12px rgb(45 36 28 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(23 43 42 / 0.04), 0 4px 16px -6px rgb(23 43 42 / 0.12);
+  --shadow-float: 0 2px 6px rgb(23 43 42 / 0.06), 0 16px 40px -12px rgb(23 43 42 / 0.22);
 }
 
 :root[data-theme='light'] {
@@ -133,54 +137,30 @@ summary:focus-visible {
 /* Thanh cuộn mảnh */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d9ccb6 transparent;
+  scrollbar-color: var(--color-stone-300) transparent;
 }
 
 /* Kính mờ cho các thanh nổi trên canvas */
 .glass {
-  background: rgb(255 253 248 / 0.86);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid #eee6da;
+  border: 1px solid var(--color-line);
   box-shadow: var(--shadow-float);
 }
 
-/* Màu nhấn theo màn hình, dùng chung cho menu, tiêu đề và trạng thái chọn. */
-.app-palette {
-  --route-ink: #7f4a17;
-  --route-accent: #a5621f;
-  --route-tint: #fcf1e1;
-  --route-line: #efdbc0;
-}
-[data-tone='jade'], [data-tone='green'] {
-  --route-ink: #285b46;
-  --route-accent: #34765b;
-  --route-tint: #edf6ef;
-  --route-line: #d1e5d6;
-}
-[data-tone='blue'] {
-  --route-ink: #315779;
-  --route-accent: #3f6e99;
-  --route-tint: #edf4fa;
-  --route-line: #d5e4f0;
-}
-[data-tone='rose'] {
-  --route-ink: #843e56;
-  --route-accent: #9c4b65;
-  --route-tint: #fbf0f1;
-  --route-line: #efd9df;
-}
-[data-tone='plum'] {
-  --route-ink: #634478;
-  --route-accent: #795892;
-  --route-tint: #f5eff9;
-  --route-line: #e5d9ef;
+/* Màu nhấn dùng chung cho menu, tiêu đề và trạng thái chọn. */
+:is(.app-palette, [data-tone]) {
+  --route-ink: var(--color-accent-7);
+  --route-accent: var(--color-lacquer-700);
+  --route-tint: var(--color-lacquer-100);
+  --route-line: var(--color-lacquer-200);
 }
 .page-surface {
   background: linear-gradient(180deg, var(--route-tint), var(--color-paper) 16rem);
 }
 .page-heading {
-  background: linear-gradient(112deg, var(--route-tint), #fffdfa 87%);
+  background: linear-gradient(112deg, var(--route-tint), var(--color-surface) 87%);
   border: 1px solid var(--route-line);
 }
 .page-heading-icon {
@@ -207,7 +187,7 @@ summary:focus-visible {
   color: white;
 }
 .dashboard-hero {
-  background: linear-gradient(115deg, #fffbf4 25%, #faead5);
+  background: linear-gradient(115deg, var(--color-lacquer-100), var(--color-surface) 90%);
 }
 .dashboard-stat {
   border-top: 2px solid var(--route-line);
@@ -217,8 +197,8 @@ summary:focus-visible {
   cursor: grab;
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(ellipse at 50% 0%, #e9f3ec, transparent 65%),
-    radial-gradient(rgb(70 115 88 / 0.15) 1px, transparent 1.2px);
+    radial-gradient(ellipse at 50% 0%, var(--color-lacquer-50), transparent 65%),
+    radial-gradient(rgb(72 119 111 / 0.17) 1px, transparent 1.2px);
   background-size:
     100% 100%,
     26px 26px;
@@ -419,7 +399,7 @@ summary:focus-visible {
 
 /* Khung chờ (skeleton) */
 .skeleton {
-  background: linear-gradient(90deg, #f1e9dc 0%, #faf5ec 45%, #f1e9dc 90%);
+  background: linear-gradient(90deg, var(--color-paper-dark) 0%, var(--color-paper) 45%, var(--color-paper-dark) 90%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 14px;
@@ -551,10 +531,10 @@ body {
    Mọi khối "nặn" từ cùng một mặt phẳng: bóng sáng trên-trái + bóng tối dưới-phải.
    ===================================================================== */
 .neu-scope {
-  --neu-bg: #efe6da;
+  --neu-bg: var(--color-paper-dark);
   --neu-light: rgb(255 255 255 / 0.92);
-  --neu-dark: rgb(181 152 114 / 0.55);
-  --neu-dark-soft: rgb(181 152 114 / 0.38);
+  --neu-dark: rgb(152 177 168 / 0.40);
+  --neu-dark-soft: rgb(152 177 168 / 0.26);
   background-color: var(--neu-bg);
 }
 .neu-raised {
@@ -576,7 +556,7 @@ body {
     inset -6px -6px 14px var(--neu-light);
 }
 .login-brand-panel {
-  background-image: linear-gradient(140deg, #fcf0dc, #f6e8dc 64%, #edf3e8);
+  background-image: linear-gradient(140deg, var(--color-lacquer-100), var(--color-paper) 70%, var(--color-surface));
 }
 /* Ô nhập: chìm xuống, sâu hơn khi focus + viền focus rõ ràng (bù độ tương phản thấp của neumorphism) */
 .neu-field {
@@ -811,6 +791,54 @@ input::-ms-clear {
   --spinner-gold: var(--color-gold-100);
 }
 
+[data-theme='light'] .page-surface {
+  background: var(--color-paper);
+}
+[data-theme='light'] .button-add {
+  --action-bg: var(--color-lacquer-700);
+  --action-hover: var(--color-lacquer-800);
+}
+[data-theme='light'] .neu-scope .blob {
+  background-image: radial-gradient(circle, var(--color-lacquer-300), transparent 65%);
+}
+[data-theme='light'] .neu-field:focus-within:not(.is-error),
+[data-theme='light'] :is(.neu-btn, .neu-chip, .neu-switch):focus-visible {
+  outline-color: var(--color-accent-6);
+}
+[data-theme='light'] .neu-btn:active:not(:disabled) {
+  box-shadow: inset 4px 4px 10px rgb(10 60 56 / 0.35);
+}
+[data-theme='light'] .tree-svg .card-bg {
+  fill: var(--color-surface);
+  stroke: var(--color-line);
+}
+[data-theme='light'] .tree-svg :is(.gen-band[fill='#f3ead9'], .gen-rail rect, .tree-node path[fill='#f8f3ea']) {
+  fill: var(--color-paper-dark);
+}
+[data-theme='light'] .tree-svg :is(.lod-near line, .gen-rail line) {
+  stroke: var(--color-line);
+}
+[data-theme='light'] .tree-svg .gen-label rect {
+  fill: var(--color-lacquer-700);
+  stroke: var(--color-lacquer-300);
+}
+[data-theme='light'] .tree-svg .tree-link:not(.on-path) {
+  stroke: #8ca49e;
+}
+[data-theme='light'] .tree-svg .lod-near text:is([fill='#2b2118'], [fill='#4a3f35']),
+[data-theme='light'] .tree-svg .lod-far text[font-weight='700'] {
+  fill: var(--color-ink);
+}
+[data-theme='light'] .tree-svg .lod-near text:is([fill='#7b6d5e'], [fill='#9a8b7a'], [fill='#6b5d4f']) {
+  fill: var(--color-muted);
+}
+[data-theme='light'] .tree-svg :is(.tree-node:hover .card-bg, .toggle-btn:hover .toggle-bg) {
+  stroke: var(--color-accent-6);
+}
+[data-theme='light'] .tree-svg .toggle-btn:hover .toggle-bg {
+  fill: var(--color-lacquer-50);
+}
+
 /* Dark surfaces for route accents, login and the interactive diagram. */
 [data-theme='dark'] :is(.app-palette, [data-tone]) {
   --route-ink: var(--color-accent-6);
@@ -917,7 +945,7 @@ input::-ms-clear {
   stroke: var(--color-line);
 }
 
-[data-theme='dark'] :is(
+[data-theme] :is(
   [class~='text-[#6b5d4f]'], [class~='text-[#5b4e41]'], [class~='text-[#8a7b69]'],
   [class~='text-[#a3957f]'], [class~='text-[#9a8b7a]'], [class~='text-[#b5a894]'], [class~='text-[#c9b99f]']
 ) {
@@ -938,10 +966,10 @@ input::-ms-clear {
 [data-theme='dark'] [class~='bg-[#3f3a36]'] {
   background-color: var(--color-lacquer-700);
 }
-[data-theme='dark'] [class~='placeholder:text-[#b5a894]']::placeholder {
+[data-theme] [class~='placeholder:text-[#b5a894]']::placeholder {
   color: var(--color-muted);
 }
-[data-theme='dark'] :is([class~='border-[#e3d8c5]'], [class~='border-[#eadfcb]'], [class~='border-[#efe6d6]'], [class~='border-[#eee5d6]'], [class~='border-[#c9b99f]']) {
+[data-theme] :is([class~='border-[#e3d8c5]'], [class~='border-[#eadfcb]'], [class~='border-[#efe6d6]'], [class~='border-[#eee5d6]'], [class~='border-[#c9b99f]']) {
   border-color: var(--color-line);
 }
 [data-theme='dark'] :is([class~='bg-[#e8eff7]'], [class~='bg-[#eaf1fa]']) {
@@ -979,7 +1007,7 @@ input::-ms-clear {
 [data-theme='dark'] .print-preview-background {
   background-image: repeating-conic-gradient(var(--color-surface) 0 25%, var(--color-paper-dark) 0 50%);
 }
-[data-theme='dark'] :is([class~='bg-[#f7efe3]'], [class~='bg-[#f4f1ee]']) {
+[data-theme] :is([class~='bg-[#f7efe3]'], [class~='bg-[#f4f1ee]']) {
   background-color: var(--color-paper-dark);
 }
 

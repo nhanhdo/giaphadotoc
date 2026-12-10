@@ -1,7 +1,7 @@
 .loading-spinner {
   --spinner-size: 32px;
   --spinner-stroke: 1.5px;
-  --spinner-gold: var(--color-gold-600);
+  --spinner-gold: var(--color-accent-6);
   --spinner-text: var(--color-muted);
 
   display: flex;
@@ -61,8 +61,7 @@
   z-index: 60;
   gap: 0.875rem;
   padding: 1rem;
-  background-color: rgb(251 248 243 / 0.86);
-  background-color: light-dark(rgb(251 248 243 / 0.86), color-mix(in srgb, var(--color-paper) 88%, transparent));
+  background-color: color-mix(in srgb, var(--color-paper) 88%, transparent);
   backdrop-filter: blur(5px);
 }
 
