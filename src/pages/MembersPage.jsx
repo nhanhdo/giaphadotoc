@@ -253,7 +253,6 @@ export default function MembersPage() {
         <MemberDrawer
           memberId={selectedId}
           user={app.user}
-          reloadKey={app.reloadKey}
           onClose={() => setSelectedId(null)}
           onNavigate={setSelectedId}
           onShowOnTree={(id) => app.showOnTree([id], { select: true })}

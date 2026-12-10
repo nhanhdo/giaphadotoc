@@ -1,6 +1,7 @@
 import { GitCompare, Inbox } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
+import { createMemberDetailsCache } from './lib/memberDetails.js';
 import { AppContext } from './context.js';
 import { buildIndex, resolveBranchHierarchy } from './lib/treeModel.js';
 import { navigate, useRoute } from './lib/router.js';
@@ -91,6 +92,7 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
 
   const index = useMemo(() => (treeData ? buildIndex(treeData) : null), [treeData]);
   const branches = useMemo(() => resolveBranchHierarchy(index, branchRecords), [index, branchRecords]);
+  const memberDetails = useMemo(() => createMemberDetailsCache(api.member), [reloadKey, user.id]);
   const can = useCallback((p) => !!user.permissions?.includes(p), [user]);
 
   const reloadTree = useCallback(async () => {
@@ -145,6 +147,7 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
       user,
       clanName,
       onCalendarTokenChanged,
+      memberDetails,
       index,
       branches,
       memorials,
@@ -180,7 +183,7 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
         afterChange();
       },
     }),
-    [user, clanName, onCalendarTokenChanged, index, branches, memorials, reloadKey, lastDeletedId, can, reloadTree, reloadAll, afterChange],
+    [user, clanName, onCalendarTokenChanged, memberDetails, index, branches, memorials, reloadKey, lastDeletedId, can, reloadTree, reloadAll, afterChange],
   );
 
   const pendingCount = can('suggestion:review') ? (suggestions?.length ?? 0) : 0;

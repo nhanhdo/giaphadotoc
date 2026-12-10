@@ -3,7 +3,6 @@ import {
   Baby, BookOpen, Calendar, Camera, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { upcomingMemorials } from '@shared/lunar.js';
-import { api } from '../api.js';
 import { useApp } from '../context.js';
 import MemberAvatarModal from './MemberAvatarModal.jsx';
 import LoadingSpinner from './LoadingSpinner.jsx';
@@ -74,24 +73,26 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
   );
 }
 
-export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
-  const { branches, can, openBranchForm, openExport, reloadTree } = useApp();
+export default function MemberDrawer({ memberId, user, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
+  const { index, branches, can, openBranchForm, openExport, reloadTree, memberDetails } = useApp();
   const [avatarMemberId, setAvatarMemberId] = useState(null);
   const [result, setResult] = useState(null);
-  const loading = !result || result.memberId !== memberId || result.reloadKey !== reloadKey;
-  const m = loading ? null : result.member;
-  const error = loading ? null : result.error;
+  const [attempt, setAttempt] = useState(0);
+  const current = result?.memberId === memberId && result.cache === memberDetails ? result : null;
+  const m = current?.member ?? memberDetails.get(memberId);
+  const summary = m ?? index.byId.get(memberId);
+  const error = m ? null : current?.error;
+  const loading = !m && !error;
 
   useEffect(() => {
-    let alive = true;
-    api
-      .member(memberId)
-      .then((member) => alive && setResult({ memberId, reloadKey, member }))
-      .catch((error) => alive && setResult({ memberId, reloadKey, error }));
+    let active = true;
+    memberDetails.load(memberId)
+      .then((member) => active && setResult({ memberId, cache: memberDetails, member }))
+      .catch((error) => active && setResult({ memberId, cache: memberDetails, error }));
     return () => {
-      alive = false;
+      active = false;
     };
-  }, [memberId, reloadKey]);
+  }, [memberId, memberDetails, attempt]);
 
   const nextMemorial = useMemo(() => (m && !m.isAlive ? upcomingMemorials([m], { days: 400 })[0] : null), [m]);
 
@@ -111,18 +112,15 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
 
   const canUseBranchActions = m?.id === memberId && m.isLineage;
   const isFounder = branches.some((branch) => branch.founderId === m?.id);
-  const male = m?.gender === 'male';
+  const male = summary?.gender === 'male';
 
   return (
     <aside className="drawer-enter absolute top-0 right-0 z-30 flex h-full w-full max-w-md flex-col border-l border-[#eadfcb] bg-surface shadow-[var(--shadow-float)]">
-      {loading && <LoadingSpinner className="flex-1" label="Đang tải chi tiết thành viên…" />}
       <div className="contents" aria-busy={loading}>
-        {error && <div className="p-6 text-red-600">{error.message}</div>}
-        {m && <>
-          {/* Header */}
+        {summary && (
           <div className="relative overflow-hidden border-b border-[#eadfcb] bg-paper px-4 pt-6 pr-14 pb-5 sm:px-6 sm:pr-16">
-            <div className={`absolute inset-x-0 top-0 h-1 ${male ? 'bg-male' : 'bg-female'} ${m.isAlive ? '' : 'opacity-60'}`} />
-            {!m.isAlive && (
+            <div className={`absolute inset-x-0 top-0 h-1 ${male ? 'bg-male' : 'bg-female'} ${summary.isAlive ? '' : 'opacity-60'}`} />
+            {!summary.isAlive && (
               <div className="absolute top-0 right-0 h-0 w-0 border-t-[52px] border-l-[52px] border-t-[#1f1a17] border-l-transparent" title="Đã mất" />
             )}
             <button
@@ -136,36 +134,54 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
               <div
                 className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full font-serif text-2xl font-bold ring-4 ring-surface ${
                   male ? 'bg-[#e8eff7] text-male' : 'bg-[#f8e9ef] text-female'
-                } ${m.isAlive ? '' : 'grayscale'} shadow-sm`}
+                } ${summary.isAlive ? '' : 'grayscale'} shadow-sm`}
               >
-                {m.fullName.trim().split(/\s+/).pop()[0]}
-                {m.avatarUrl && <img key={m.avatarUrl} src={m.avatarUrl} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover"
+                {summary.fullName.trim().split(/\s+/).pop()[0]}
+                {summary.avatarUrl && <img key={summary.avatarUrl} src={summary.avatarUrl} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover"
                   onError={(event) => { event.currentTarget.hidden = true; }} />}
               </div>
               <div className="min-w-0">
-                <h2 className="font-serif text-[20px] leading-tight font-bold text-ink sm:text-[22px]">{m.fullName}</h2>
-                {(m.courtesyName || m.penName) && (
+                <h2 className="font-serif text-[20px] leading-tight font-bold text-ink sm:text-[22px]">{summary.fullName}</h2>
+                {(summary.courtesyName || summary.penName) && (
                   <p className="mt-0.5 truncate font-serif text-sm text-[#8a7b69] italic">
-                    {[m.courtesyName && `Tự ${m.courtesyName}`, m.penName && `Hiệu ${m.penName}`].filter(Boolean).join(' · ')}
+                    {[summary.courtesyName && `Tự ${summary.courtesyName}`, summary.penName && `Hiệu ${summary.penName}`].filter(Boolean).join(' · ')}
                   </p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Badge color="amber">Đời thứ {m.generation}</Badge>
-                  <Badge color={male ? 'blue' : 'pink'}>{GENDER_LABEL[m.gender]}</Badge>
-                  <Badge color={m.isAlive ? 'green' : 'dark'}>{m.isAlive ? 'Còn sống' : 'Đã mất'}</Badge>
-                  {!m.isLineage && <Badge>{m.gender === 'female' ? 'Dâu' : 'Rể'}</Badge>}
-                  {m.branch?.branchName && <Badge>{m.branch.branchName}</Badge>}
+                  <Badge color="amber">Đời thứ {summary.generation}</Badge>
+                  <Badge color={male ? 'blue' : 'pink'}>{GENDER_LABEL[summary.gender]}</Badge>
+                  <Badge color={summary.isAlive ? 'green' : 'dark'}>{summary.isAlive ? 'Còn sống' : 'Đã mất'}</Badge>
+                  {!summary.isLineage && <Badge>{summary.gender === 'female' ? 'Dâu' : 'Rể'}</Badge>}
+                  {summary.branch?.branchName && <Badge>{summary.branch.branchName}</Badge>}
                 </div>
               </div>
             </div>
-            {canWrite && (
-              <Button variant={m.avatarUrl ? 'secondary' : 'add'} className="mt-3" onClick={() => setAvatarMemberId(m.id)}>
-                <Camera size={15} /> {m.avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
+            {m && canWrite && (
+              <Button variant={summary.avatarUrl ? 'secondary' : 'add'} className="mt-3" onClick={() => setAvatarMemberId(summary.id)}>
+                <Camera size={15} /> {summary.avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
               </Button>
             )}
-            {lifeSpan(m) && <p className="mt-3 text-sm text-[#6b5d4f]">{lifeSpan(m)}</p>}
+            {lifeSpan(summary) && <p className="mt-3 text-sm text-[#6b5d4f]">{lifeSpan(summary)}</p>}
           </div>
-
+        )}
+        {!summary && (
+          <div className="flex justify-end px-4 pt-3">
+            <button onClick={onClose} className="rounded-lg p-2 text-muted hover:bg-paper-dark" aria-label="Đóng">
+              <X size={18} />
+            </button>
+          </div>
+        )}
+        {loading && <LoadingSpinner className="flex-1" label="Đang tải chi tiết thành viên…" />}
+        {error && (
+          <div className="space-y-3 p-6" role="alert">
+            <p className="text-red-600">{error.message}</p>
+            <Button variant="secondary" onClick={() => {
+              setResult(null);
+              setAttempt((value) => value + 1);
+            }}>Thử lại</Button>
+          </div>
+        )}
+        {m && <>
           {/* Actions */}
           <div className="no-scrollbar flex justify-start gap-0.5 overflow-x-auto border-b border-[#eee5d6] px-2 py-1.5 sm:flex-wrap sm:justify-center sm:px-3">
             {m.path && <ActionButton icon={Crosshair} label="Trên cây" onClick={() => onShowOnTree(m.id)} />}
@@ -188,7 +204,7 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
             {canSuggest && <ActionButton icon={Pencil} label="Đề xuất sửa" tone="gold" onClick={() => onAction('suggest', m)} />}
           </div>
 
-          <div key={m.id} className="stagger flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+          <div key={m.id} className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
             <Section icon={<BookOpen size={13} />} title="Danh xưng">
               <Row label="Họ tên (húy)">{m.fullName}</Row>
               <Row label="Tên tự">{m.courtesyName}</Row>
@@ -340,9 +356,8 @@ export default function MemberDrawer({ memberId, user, reloadKey, onClose, onNav
           member={m}
           onClose={() => setAvatarMemberId(null)}
           onSaved={(avatarUrl) => {
-            setResult((current) => current?.member?.id === m.id
-              ? { ...current, member: { ...current.member, avatarUrl } }
-              : current);
+            const member = memberDetails.save(m.id, { ...m, avatarUrl });
+            setResult({ memberId: m.id, cache: memberDetails, member });
             setAvatarMemberId(null);
             reloadTree();
           }}

@@ -280,7 +280,6 @@ export default function TreePage({ request, visible = true }) {
         <MemberDrawer
           memberId={selectedId}
           user={app.user}
-          reloadKey={app.reloadKey}
           onClose={() => setSelectedId(null)}
           onNavigate={(id) => {
             setSelectedId(id);
