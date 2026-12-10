@@ -61,7 +61,7 @@ export const api = {
   health: () => request('GET', '/health'),
 
   backup: () => request('GET', '/backup', undefined, { download: true }),
-  backupStatus: (page) => request('GET', `/backup/status${qs({ page })}`),
+  backupStatus: (page, kind) => request('GET', `/backup/status${qs({ page, kind })}`),
   saveBackupToCloud: () => request('POST', '/backup/cloud', {}),
   validateBackup: (snapshot) => request('POST', '/backup/validate', snapshot),
   restoreBackup: (snapshot, confirm) => request('POST', '/backup/restore', { snapshot, confirm }),

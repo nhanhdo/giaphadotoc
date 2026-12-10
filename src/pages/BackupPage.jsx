@@ -30,6 +30,7 @@ function SectionHeading({ icon: Icon, children }) {
 
 export default function BackupPage({ canRestore, onRestored }) {
   const [page, setPage] = useState(1);
+  const [kind, setKind] = useState('automatic');
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -40,19 +41,19 @@ export default function BackupPage({ canRestore, onRestored }) {
   const [restore, setRestore] = useState(null);
   const [confirmation, setConfirmation] = useState('');
   const [restoreError, setRestoreError] = useState(null);
-  const fresh = result?.page === page && result.revision === revision;
+  const fresh = result?.page === page && result.kind === kind && result.revision === revision;
   const data = fresh ? result.data : null;
   const loadError = fresh ? result.error : null;
   const loading = !fresh;
 
   useEffect(() => {
     let active = true;
-    api.backupStatus(page).then(
-      (data) => { if (active) setResult({ page, revision, data }); },
-      (error) => { if (active) setResult({ page, revision, error }); },
+    api.backupStatus(page, kind).then(
+      (data) => { if (active) setResult({ page, kind, revision, data }); },
+      (error) => { if (active) setResult({ page, kind, revision, error }); },
     );
     return () => { active = false; };
-  }, [page, revision]);
+  }, [page, kind, revision]);
 
   const refresh = () => setRevision((value) => value + 1);
 
@@ -66,6 +67,7 @@ export default function BackupPage({ canRestore, onRestored }) {
       if (action === 'cloud') {
         await api.saveBackupToCloud();
         setMessage('Đã lưu bản sao riêng tư trên cloud.');
+        setKind('all');
         setPage(1);
         refresh();
       } else {
@@ -118,6 +120,7 @@ export default function BackupPage({ canRestore, onRestored }) {
       await api.restoreBackup(restore.snapshot, CONFIRM_RESTORE);
       setRestore(null);
       setMessage('Đã khôi phục gia phả. Bản dữ liệu trước khi khôi phục có trong lịch sử sao lưu.');
+      setKind('all');
       setPage(1);
       refresh();
       onRestored();
@@ -141,7 +144,6 @@ export default function BackupPage({ canRestore, onRestored }) {
             </p>
           </div>
         </div>
-        {data?.automatic && <Badge color="green">Hằng ngày từ 02:00 · Giờ Việt Nam</Badge>}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -185,14 +187,35 @@ export default function BackupPage({ canRestore, onRestored }) {
 
       <section className={sectionStyle} aria-busy={loading}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeading icon={History}>Lịch sử sao lưu</SectionHeading>
+          <SectionHeading icon={History}>{kind === 'automatic' ? 'Bản sao lưu tự động' : 'Lịch sử sao lưu'}</SectionHeading>
           <Button variant="ghost" onClick={refresh} disabled={loading}>
             <RefreshCw size={16} aria-hidden="true" /> Làm mới
           </Button>
         </div>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Loại bản sao lưu">
+          {[['automatic', 'Tự động'], ['all', 'Tất cả bản sao']].map(([value, label]) => (
+            <Button key={value} variant={kind === value ? 'primary' : 'secondary'} aria-pressed={kind === value}
+              onClick={() => {
+                setKind(value);
+                setPage(1);
+              }}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        {kind === 'automatic' && data && (
+          <p className="mt-3 text-sm text-muted">
+            {data.automatic ? 'Lịch sao lưu lên cloud hằng ngày từ 02:00, giờ Việt Nam.' :
+              data.cloudAvailable ? 'Lịch sao lưu tự động đang tắt.' : 'Cần cấu hình Cloudinary để bật sao lưu tự động.'}
+          </p>
+        )}
         {loadError && <div role="alert" className="mt-3"><ErrorBox error={loadError} /></div>}
         {loading && <p className="mt-3 text-sm text-muted">Đang tải lịch sử…</p>}
-        {data?.records.length === 0 && <p className="mt-3 text-sm text-muted">Chưa có bản sao lưu trong lịch sử.</p>}
+        {data?.records.length === 0 && (
+          <p className="mt-3 text-sm text-muted">
+            {kind === 'automatic' ? 'Chưa có bản sao lưu tự động.' : 'Chưa có bản sao lưu trong lịch sử.'}
+          </p>
+        )}
         {data?.records.length > 0 && (
           <ul className="mt-3 divide-y divide-line">
             {data.records.map((record) => (
