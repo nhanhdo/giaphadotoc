@@ -1,4 +1,4 @@
-import { GitCompare, Inbox } from 'lucide-react';
+import { DatabaseBackup, GitCompare, Inbox } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { createMemberDetailsCache } from './lib/memberDetails.js';
@@ -19,6 +19,7 @@ import TreePage from './pages/TreePage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
 import MemorialsPage from './pages/MemorialsPage.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
+import BackupPage from './pages/BackupPage.jsx';
 import BranchesPage from './pages/BranchesPage.jsx';
 import BranchFormModal from './components/BranchFormModal.jsx';
 
@@ -120,6 +121,7 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
   useEffect(() => {
     if (route === '/tree') setTreeVisited(true);
     if (route === '/accounts' && !can('user:manage')) navigate('/');
+    if (route === '/backup' && !can('backup:download')) navigate('/');
   }, [route, can]);
 
   // Phím tắt "/" để tìm kiếm
@@ -189,7 +191,13 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
   const pendingCount = can('suggestion:review') ? (suggestions?.length ?? 0) : 0;
 
   let page;
-  if (loadError)
+  if (route === '/backup' && can('backup:download'))
+    page = (
+      <PageFrame icon={DatabaseBackup} title="Sao lưu dữ liệu" desc="Tải dữ liệu gia phả về máy hoặc lưu bản sao riêng tư trên cloud.">
+        <BackupPage />
+      </PageFrame>
+    );
+  else if (loadError)
     page = (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6">
         <Seal size={56} />

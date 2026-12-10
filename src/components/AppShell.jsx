@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Bell, ChevronDown, ChevronLeft, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck,
+  Bell, ChevronDown, ChevronLeft, DatabaseBackup, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck,
   Users, X,
 } from 'lucide-react';
 import { ROLE_LABEL, useApp } from '../context.js';
@@ -21,7 +21,8 @@ export const NAV = [
   { path: '/kinship', tone: 'plum', label: 'Tính xưng hô', icon: GitCompare },
   { action: 'export', label: 'Xuất bản in', icon: Printer },
   { path: '/suggestions', tone: 'blue', label: 'Đề xuất chỉnh sửa', icon: Inbox, badgeKey: 'pending' },
-  { divider: true, perm: 'user:manage', label: 'Quản trị' },
+  { divider: true, perm: 'backup:download', label: 'Quản trị' },
+  { path: '/backup', tone: 'jade', label: 'Sao lưu dữ liệu', icon: DatabaseBackup, perm: 'backup:download' },
   { path: '/accounts', tone: 'plum', label: 'Quản lý tài khoản', icon: ShieldCheck, perm: 'user:manage' },
 ];
 const BOTTOM_NAV = NAV.filter((n) => n.short);

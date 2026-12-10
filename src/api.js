@@ -5,7 +5,7 @@ export const CALENDAR_API_BASE = `${(import.meta.env.VITE_API_URL || window.loca
 
 const OFFLINE_MSG = 'Không kết nối được máy chủ. Vui lòng thử lại sau giây lát.';
 
-async function request(method, url, body) {
+async function request(method, url, body, { download = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
@@ -15,6 +15,13 @@ async function request(method, url, body) {
     const err = new Error(OFFLINE_MSG);
     err.status = 0;
     throw err;
+  }
+  if (download && res.ok) {
+    const filename = res.headers.get('Content-Disposition')?.match(/filename="?(gia-pha-[0-9TZ-]+\.json)"?(?:;|$)/)?.[1];
+    if (!filename || !res.headers.get('Content-Type')?.startsWith('application/json')) {
+      throw new Error('Máy chủ chưa trả về tệp sao lưu hợp lệ.');
+    }
+    return { blob: await res.blob(), filename };
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
@@ -53,6 +60,10 @@ export const api = {
   updateUser: (id, body) => request('PATCH', `/users/${id}`, body),
   health: () => request('GET', '/health'),
 
+  backup: () => request('GET', '/backup', undefined, { download: true }),
+  backupStatus: (page) => request('GET', `/backup/status${qs({ page })}`),
+  saveBackupToCloud: () => request('POST', '/backup/cloud', {}),
+  downloadCloudBackup: (id) => request('GET', `/backup/cloud/${encodeURIComponent(id)}`, undefined, { download: true }),
   tree: (params = {}) => request('GET', `/tree${qs(params)}`),
   searchMembers: (params) => request('GET', `/members${qs(params)}`),
   member: (id) => request('GET', `/members/${id}`),

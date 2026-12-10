@@ -1,3 +1,4 @@
+import { download } from './download.js';
 /**
  * Xuất cây gia phả ra file in khổ lớn: PNG (độ phân giải cao), PDF, SVG (vector – khuyên dùng cho tiệm in).
  *
@@ -155,16 +156,6 @@ async function svgToCanvas(svgString, widthPx, heightPx) {
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-function download(blob, filename) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /** Số pixel theo DPI; tự hạ DPI nếu vượt giới hạn canvas. */
