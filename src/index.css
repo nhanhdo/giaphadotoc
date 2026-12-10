@@ -876,6 +876,9 @@ input::-ms-clear {
   fill: var(--color-surface);
   stroke: var(--color-line);
 }
+[data-theme='dark'] .tree-svg .memorial-lotus {
+  stroke: #e4efeb;
+}
 [data-theme='dark'] .tree-svg .lod-near text:not([text-anchor]),
 [data-theme='dark'] .tree-svg .lod-far text {
   fill: var(--color-ink);

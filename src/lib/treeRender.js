@@ -137,7 +137,8 @@ export function drawCard(g, d, { interactive = true } = {}) {
 
   // Tên + dòng phụ (đời đã hiển thị ở cột "Đời" bên trái)
   const tx = x0 + 68;
-  const textWidth = W / 2 - tx - 14;
+  const rightInset = dead && interactive ? 45 : 14;
+  const textWidth = W / 2 - tx - rightInset;
   near.append('text').attr('x', tx).attr('y', y0 + 38).attr('font-family', SERIF).attr('font-size', 15).attr('font-weight', 700)
     .attr('fill', dead ? '#4a3f35' : INK).call(fitCardText, m.fullName, textWidth);
   const alias = [m.courtesyName && `Tự ${m.courtesyName}`, m.penName && `Hiệu ${m.penName}`].filter(Boolean).join(' · ');
@@ -185,6 +186,16 @@ export function drawCard(g, d, { interactive = true } = {}) {
       .attr('d', `M${W / 2 - s},${y0} L${W / 2 - s + 12},${y0} L${W / 2},${y0 + s - 12} L${W / 2},${y0 + s} Z`)
       .attr('fill', '#1f1a17');
     g.append('path').attr('d', `M${W / 2 - s + 6},${y0} L${W / 2},${y0 + s - 6}`).attr('stroke', '#8a7f74').attr('stroke-width', 0.7);
+
+    if (interactive) {
+      near.append('path')
+        .attr('class', 'memorial-lotus')
+        .attr('transform', `translate(${W / 2 - 28},${y0 + 39}) scale(1.45)`)
+        .attr('d', 'M0 13C-4 10-4 6 0 1C4 6 4 10 0 13Z M0 13C-5 13-8 9-8 4C-5 5-3 7-3 8 M0 13C5 13 8 9 8 4C5 5 3 7 3 8 M0 13C-4 15-9 13-10 9C-8 9-7 9-6 10 M0 13C4 15 9 13 10 9C8 9 7 9 6 10 M-5 17H5')
+        .attr('fill', 'none').attr('stroke', '#746b61').attr('stroke-width', 1)
+        .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+        .attr('pointer-events', 'none').attr('aria-hidden', 'true');
+    }
   }
 
   // Nút thu gọn / mở rộng nhánh
