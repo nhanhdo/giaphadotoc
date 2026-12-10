@@ -63,6 +63,8 @@ export const api = {
   backup: () => request('GET', '/backup', undefined, { download: true }),
   backupStatus: (page) => request('GET', `/backup/status${qs({ page })}`),
   saveBackupToCloud: () => request('POST', '/backup/cloud', {}),
+  validateBackup: (snapshot) => request('POST', '/backup/validate', snapshot),
+  restoreBackup: (snapshot, confirm) => request('POST', '/backup/restore', { snapshot, confirm }),
   downloadCloudBackup: (id) => request('GET', `/backup/cloud/${encodeURIComponent(id)}`, undefined, { download: true }),
   tree: (params = {}) => request('GET', `/tree${qs(params)}`),
   searchMembers: (params) => request('GET', `/members${qs(params)}`),

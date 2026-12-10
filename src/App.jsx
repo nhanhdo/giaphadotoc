@@ -194,7 +194,7 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
   if (route === '/backup' && can('backup:download'))
     page = (
       <PageFrame icon={DatabaseBackup} title="Sao lưu dữ liệu" desc="Tải dữ liệu gia phả về máy hoặc lưu bản sao riêng tư trên cloud.">
-        <BackupPage />
+        <BackupPage canRestore={can('backup:restore')} onRestored={afterChange} />
       </PageFrame>
     );
   else if (loadError)

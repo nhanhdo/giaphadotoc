@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Cloud, CloudUpload, Database, Download, History, RefreshCw } from 'lucide-react';
+import { Cloud, CloudUpload, Database, Download, History, RefreshCw, Upload } from 'lucide-react';
 import { api } from '../api.js';
 import { download } from '../lib/download.js';
-import { Badge, Button, ErrorBox } from '../components/ui.jsx';
+import { Badge, Button, ErrorBox, Field, Modal, inputCls } from '../components/ui.jsx';
 
 const TABLE_LABELS = {
   members: 'Thành viên',
@@ -15,6 +15,8 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
 });
 const numbers = new Intl.NumberFormat('vi-VN');
 const fileSizes = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+const CONFIRM_RESTORE = 'KHÔI PHỤC';
+const MAX_RESTORE_FILE = 10 * 1024 * 1024;
 const sectionStyle = 'rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6';
 
 function SectionHeading({ icon: Icon, children }) {
@@ -26,7 +28,7 @@ function SectionHeading({ icon: Icon, children }) {
   );
 }
 
-export default function BackupPage() {
+export default function BackupPage({ canRestore, onRestored }) {
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
@@ -34,6 +36,10 @@ export default function BackupPage() {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
   const pending = useRef(false);
+  const restoreFile = useRef(null);
+  const [restore, setRestore] = useState(null);
+  const [confirmation, setConfirmation] = useState('');
+  const [restoreError, setRestoreError] = useState(null);
   const fresh = result?.page === page && result.revision === revision;
   const data = fresh ? result.data : null;
   const loadError = fresh ? result.error : null;
@@ -69,6 +75,54 @@ export default function BackupPage() {
       }
     } catch (error) {
       setError(error);
+    } finally {
+      pending.current = false;
+      setBusy(null);
+    }
+  }
+
+  async function previewRestore(getFile) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy('validate');
+    setError(null);
+    setMessage('');
+    try {
+      const file = await getFile();
+      if (file.blob.size > MAX_RESTORE_FILE) throw new Error('Chọn tệp JSON có dung lượng tối đa 10 MB.');
+      let snapshot;
+      try {
+        snapshot = JSON.parse(await file.blob.text());
+      } catch {
+        throw new Error('Tệp bạn chọn không phải JSON hợp lệ.');
+      }
+      const preview = await api.validateBackup(snapshot);
+      setConfirmation('');
+      setRestoreError(null);
+      setRestore({ ...preview, filename: file.filename, snapshot });
+    } catch (error) {
+      setError(error);
+    } finally {
+      pending.current = false;
+      setBusy(null);
+    }
+  }
+
+  async function commitRestore(event) {
+    event.preventDefault();
+    if (!restore || pending.current || confirmation.trim().toUpperCase() !== CONFIRM_RESTORE) return;
+    pending.current = true;
+    setBusy('restore');
+    setRestoreError(null);
+    try {
+      await api.restoreBackup(restore.snapshot, CONFIRM_RESTORE);
+      setRestore(null);
+      setMessage('Đã khôi phục gia phả. Bản dữ liệu trước khi khôi phục có trong lịch sử sao lưu.');
+      setPage(1);
+      refresh();
+      onRestored();
+    } catch (error) {
+      setRestoreError(error);
     } finally {
       pending.current = false;
       setBusy(null);
@@ -131,29 +185,36 @@ export default function BackupPage() {
 
       <section className={sectionStyle} aria-busy={loading}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeading icon={History}>Lịch sử sao lưu cloud</SectionHeading>
+          <SectionHeading icon={History}>Lịch sử sao lưu</SectionHeading>
           <Button variant="ghost" onClick={refresh} disabled={loading}>
             <RefreshCw size={16} aria-hidden="true" /> Làm mới
           </Button>
         </div>
         {loadError && <div role="alert" className="mt-3"><ErrorBox error={loadError} /></div>}
         {loading && <p className="mt-3 text-sm text-muted">Đang tải lịch sử…</p>}
-        {data?.records.length === 0 && <p className="mt-3 text-sm text-muted">Chưa có bản sao lưu trên cloud.</p>}
+        {data?.records.length === 0 && <p className="mt-3 text-sm text-muted">Chưa có bản sao lưu trong lịch sử.</p>}
         {data?.records.length > 0 && (
           <ul className="mt-3 divide-y divide-line">
             {data.records.map((record) => (
               <li key={record.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <Badge color={record.scheduledFor ? 'green' : 'stone'}>{record.scheduledFor ? 'Tự động' : 'Thủ công'}</Badge>
+                  <Badge color={record.safety ? 'amber' : record.scheduledFor ? 'green' : 'stone'}>{record.safety ? 'Trước khôi phục' : record.scheduledFor ? 'Tự động' : 'Thủ công'}</Badge>
                   <div>
                     <p className="text-sm font-semibold">{dateFormat.format(new Date(record.createdAt))}</p>
                     <p className="text-xs text-muted">{fileSizes.format(record.sizeBytes / 1024)} KB</p>
                   </div>
                 </div>
-                <Button variant="secondary" onClick={() => runBackup('download', record)} disabled={Boolean(busy)}
-                  aria-label={`Tải bản sao lưu lúc ${dateFormat.format(new Date(record.createdAt))}`}>
-                  <Download size={15} aria-hidden="true" /> {busy === record.id ? 'Đang tải…' : 'Tải'}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => runBackup('download', record)} disabled={Boolean(busy)}
+                    aria-label={`Tải bản sao lưu lúc ${dateFormat.format(new Date(record.createdAt))}`}>
+                    <Download size={15} aria-hidden="true" /> {busy === record.id ? 'Đang tải…' : 'Tải'}
+                  </Button>
+                  {canRestore && (
+                    <Button variant="ghost" disabled={Boolean(busy)} onClick={() => previewRestore(() => api.downloadCloudBackup(record.id))}>
+                      Dùng để khôi phục
+                    </Button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -166,6 +227,57 @@ export default function BackupPage() {
           </div>
         )}
       </section>
+      {canRestore && (
+        <section className={sectionStyle}>
+          <SectionHeading icon={Upload}>Khôi phục dữ liệu</SectionHeading>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            Chọn tệp JSON đã sao lưu hoặc dùng một bản trong lịch sử. Bạn sẽ xem trước số bản ghi và xác nhận trước khi thay thế dữ liệu.
+          </p>
+          <input ref={restoreFile} type="file" accept=".json,application/json" hidden onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) previewRestore(() => ({ blob: file, filename: file.name }));
+          }} />
+          <Button className="mt-4 min-h-11" variant="danger" disabled={Boolean(busy)} onClick={() => restoreFile.current?.click()}>
+            <Upload size={16} aria-hidden="true" /> {busy === 'validate' ? 'Đang kiểm tra tệp…' : 'Chọn tệp sao lưu'}
+          </Button>
+        </section>
+      )}
+      {restore && canRestore && (
+        <Modal title="Xác nhận khôi phục gia phả" onClose={busy === 'restore' ? undefined : () => setRestore(null)}
+          footer={
+            <>
+              <Button variant="secondary" disabled={busy === 'restore'} onClick={() => setRestore(null)}>Hủy</Button>
+              <Button variant="danger" type="submit" form="confirm-backup-restore"
+                disabled={Boolean(busy) || confirmation.trim().toUpperCase() !== CONFIRM_RESTORE}>
+                {busy === 'restore' ? 'Đang khôi phục…' : 'Thay thế dữ liệu gia phả'}
+              </Button>
+            </>
+          }>
+          <form id="confirm-backup-restore" onSubmit={commitRestore} className="space-y-4">
+            <div>
+              <p className="break-all text-sm font-semibold">{restore.filename}</p>
+              <p className="text-xs text-muted">Tạo lúc {dateFormat.format(new Date(restore.createdAt))}</p>
+            </div>
+            <dl className="grid grid-cols-2 gap-2">
+              {Object.entries(TABLE_LABELS).map(([key, label]) => (
+                <div key={key} className="rounded-lg bg-paper p-2">
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="text-sm font-semibold">{numbers.format(restore.counts[key === 'parentChild' ? 'parent_child' : key])}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+              Thao tác thay thế dữ liệu gia phả hiện tại. Hệ thống sẽ giữ một bản trước khi khôi phục. Các liên kết đến hồ sơ thành viên không còn trong tệp sẽ được gỡ.
+            </p>
+            <ErrorBox error={restoreError} />
+            <Field label={`Nhập ${CONFIRM_RESTORE} để xác nhận`}>
+              <input className={inputCls} value={confirmation} onChange={(event) => setConfirmation(event.target.value)}
+                disabled={busy === 'restore'} autoComplete="off" />
+            </Field>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }
