@@ -27,10 +27,9 @@ export function Modal({ title, icon, onClose, children, footer, width = 'max-w-l
   return (
     <div className="backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-[#2b2118]/45 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
-        className={`pop-in flex max-h-[94dvh] w-full ${width} flex-col overflow-hidden rounded-t-3xl border border-gold-300/40 bg-surface shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl`}
+        className={`pop-in flex max-h-[94dvh] w-full ${width} flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="pattern-border h-1 opacity-80" />
         <div className="flex items-center gap-3 border-b border-paper-dark bg-paper px-4 py-3.5 sm:px-6 sm:py-4">
           {icon && <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lacquer-700 text-gold-200">{icon}</span>}
           <h2 className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-accent-800 sm:text-lg">{title}</h2>

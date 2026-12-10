@@ -335,11 +335,6 @@ summary:focus-visible {
   }
 }
 
-/* Hoa văn viền đầu trang */
-.pattern-border {
-  background-image: repeating-linear-gradient(90deg, #d4af37 0 10px, #b8922a 10px 12px, #7a1f1f 12px 22px, #b8922a 22px 24px);
-}
-
 /* =====================================================================
    Chuyển động (motion) – tự tắt khi người dùng bật "giảm chuyển động"
    ===================================================================== */
