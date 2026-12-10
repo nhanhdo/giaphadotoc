@@ -8,7 +8,7 @@ import AppShell from './components/AppShell.jsx';
 import Seal from './components/Seal.jsx';
 import LoadingSpinner from './components/LoadingSpinner.jsx';
 import { notifyUpcoming } from './components/MemorialPanel.jsx';
-import KinshipModal, { KinshipCalculator } from './components/KinshipModal.jsx';
+import KinshipModal, { KinshipPageTools } from './components/KinshipModal.jsx';
 import MemberFormModal from './components/MemberFormModal.jsx';
 import SuggestionsPanel from './components/SuggestionsPanel.jsx';
 import { Button, PageHeading } from './components/ui.jsx';
@@ -197,9 +197,12 @@ function AuthedApp({ user, clanName, onLogout }) {
   else if (route === '/accounts') page = <AccountsPage />;
   else if (route === '/kinship')
     page = (
-      <PageFrame icon={GitCompare} title="Tính xưng hô" desc="Chọn 2 người bất kỳ – hệ thống tìm tổ tiên chung gần nhất và cho biết cách xưng hô theo 3 miền.">
+      <PageFrame icon={GitCompare} title="Tính xưng hô" desc="Tìm người theo vai vế hoặc tra cách xưng hô giữa hai thành viên theo ba miền.">
         <div className="rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
-          <KinshipCalculator index={index} onShowPath={(ids, lcaId) => ctx.showOnTree(ids, { path: true, focusId: lcaId })} />
+          <KinshipPageTools index={index} memberId={user.memberId} branches={branches}
+            onShowPath={(ids, lcaId) => ctx.showOnTree(ids, { path: true, focusId: lcaId })}
+            onShowMember={(id) => ctx.showOnTree([id], { select: true })}
+          />
         </div>
       </PageFrame>
     );
