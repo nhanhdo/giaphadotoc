@@ -1,10 +1,10 @@
 import { useId, useMemo, useState } from 'react';
-import { ArrowLeftRight, ChevronRight, GitCompare, Route, Users, X } from 'lucide-react';
+import { ArrowLeftRight, ChevronRight, GitCompare, Plus, Route, Users, X } from 'lucide-react';
 import { REGIONS, REGION_LABELS, computeKinship, createKinshipGraph } from '@shared/kinship.js';
 import { Button, Field, Modal, inputCls } from './ui.jsx';
 import SearchBox from './SearchBox.jsx';
 import { nodeIdFor } from '../lib/treeModel.js';
-import { buildRelativeIndex, findRelatives, RELATIVE_GROUPS } from '../lib/relativeSearch.js';
+import { buildRelativeIndex, findRelatives, findRelativesBySteps, RELATIVE_GROUPS, RELATIVE_STEPS } from '../lib/relativeSearch.js';
 
 /** Đại từ dùng khi nói chuyện: lấy từ đầu ("Bác họ" → "bác", "Em trai" → "em", "Ông chú" → "ông") */
 const speech = (term) => term.split(' ')[0].toLowerCase();
@@ -143,19 +143,38 @@ export function KinshipCalculator({ index, initialA, initialB, onShowPath }) {
 }
 
 
+const descendantStepLabels = {
+  descendants: 'Tất cả con cháu',
+  exactDepth: 'Sau đúng số đời',
+};
+
+function describeSteps(steps, depth, name) {
+  return steps.reduce((description, step) => {
+    const label = step === 'exactDepth'
+      ? `con cháu cách ${depth || '…'} đời`
+      : (RELATIVE_STEPS[step] ?? descendantStepLabels[step]).toLowerCase();
+    return `${label} của ${description}`;
+  }, name);
+}
+
 export function KinshipPageTools({ index, memberId, branches, onShowPath, onShowMember }) {
   const [mode, setMode] = useState('compare');
   const [comparison, setComparison] = useState({ key: 0 });
   const [personId, setPersonId] = useState(() => index.byId.has(memberId) ? memberId : null);
   const [group, setGroup] = useState('cousins');
-  const [side, setSide] = useState('both');
+  const [steps, setSteps] = useState(['father']);
+  const [depth, setDepth] = useState('3');
+  const finalStep = steps.at(-1);
+  const hasDescendantScope = Object.hasOwn(descendantStepLabels, finalStep);
+  const hasValidDepth = /^[1-9]\d*$/.test(depth) && Number.isSafeInteger(Number(depth));
   const person = index.byId.get(personId);
-  const canFilterSide = ['grandparents', 'unclesAunts', 'cousins'].includes(group);
   const relativeIndex = useMemo(() => buildRelativeIndex(index.members, index.byId), [index]);
-  const results = useMemo(
-    () => mode === 'find' && person ? findRelatives(relativeIndex, person, group, canFilterSide ? side : 'both') : [],
-    [mode, relativeIndex, person, group, canFilterSide, side],
-  );
+  const results = useMemo(() => {
+    if (mode !== 'find' || !person) return [];
+    return group === 'custom'
+      ? findRelativesBySteps(relativeIndex, person, steps, hasValidDepth ? Number(depth) : null)
+      : findRelatives(relativeIndex, person, group);
+  }, [mode, relativeIndex, person, group, steps, depth, hasValidDepth]);
   const branchNames = useMemo(() => new Map(branches.map((branch) => [branch.id, branch.name])), [branches]);
 
   return (
@@ -185,30 +204,60 @@ export function KinshipPageTools({ index, memberId, branches, onShowPath, onShow
           {!person && index.byId.has(memberId) && (
             <Button variant="secondary" onClick={() => setPersonId(memberId)}>Tính từ tôi</Button>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Vai vế cần tìm">
-              <select className={inputCls} value={group} onChange={(event) => setGroup(event.target.value)}>
-                {Object.entries(RELATIVE_GROUPS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </Field>
-            {canFilterSide && (
-              <Field label="Bên gia đình">
-                <select className={inputCls} value={side} onChange={(event) => setSide(event.target.value)}>
-                  <option value="both">Cả hai bên</option>
-                  <option value="paternal">Bên nội</option>
-                  <option value="maternal">Bên ngoại</option>
-                </select>
-              </Field>
-            )}
-          </div>
+          <Field label="Vai vế cần tìm">
+            <select className={inputCls} value={group} onChange={(event) => setGroup(event.target.value)}>
+              {Object.entries(RELATIVE_GROUPS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <option value="custom">Tìm theo từng bước</option>
+            </select>
+          </Field>
+          {group === 'custom' && (
+            <fieldset className="space-y-3 rounded-xl border border-line p-3">
+              <legend className="px-1 text-sm font-semibold">Từng bước từ người làm mốc</legend>
+              <p className="rounded-lg bg-lacquer-50 px-3 py-2 text-sm text-accent-800">
+                Tìm {describeSteps(steps, depth, person?.fullName ?? 'người làm mốc')}
+              </p>
+              {steps.map((step, position) => (
+                <div key={position} className="flex items-end gap-2">
+                  <Field label={`Bước ${position + 1}`} className="min-w-0 flex-1">
+                    <select className={`${inputCls} min-h-11`} value={step} onChange={(event) => {
+                      const value = event.target.value;
+                      setSteps((current) => current.map((item, i) => i === position ? value : item));
+                    }}>
+                      {Object.entries(RELATIVE_STEPS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      {position === steps.length - 1 && Object.entries(descendantStepLabels).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  {steps.length > 1 && (
+                    <Button type="button" variant="ghost" className="min-h-11 min-w-11" aria-label={`Bỏ bước ${position + 1}`}
+                      onClick={() => setSteps((current) => current.filter((_, i) => i !== position))}>
+                      <X size={16} />
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {finalStep === 'exactDepth' && (
+                <Field label="Số đời tính từ người ở bước trước" hint="Con cách 1 đời, cháu cách 2 đời.">
+                  <input type="number" min="1" step="1" inputMode="numeric" className={`${inputCls} min-h-11`}
+                    value={depth} aria-invalid={!hasValidDepth} onChange={(event) => setDepth(event.target.value)} />
+                </Field>
+              )}
+              {!hasDescendantScope && (
+                <Button type="button" variant="secondary" onClick={() => setSteps((current) => [...current, 'child'])}>
+                  <Plus size={16} /> Thêm bước
+                </Button>
+              )}
+            </fieldset>
+          )}
           <p role="status" className="text-sm text-muted">
             {!person
               ? 'Chọn một thành viên làm mốc để tìm người theo vai vế.'
-              : results.length
-                ? `Tìm thấy ${results.length} người trong gia phả.`
-                : group === 'paternalUnclesChildren'
-                  ? 'Chưa tìm thấy người phù hợp. Cần có liên kết gia đình và thông tin thứ tự sinh hoặc ngày sinh của anh em bên nội.'
-                  : 'Chưa tìm thấy người phù hợp. Gia phả có thể còn thiếu liên kết cha mẹ, con cái.'}
+              : group === 'custom' && finalStep === 'exactDepth' && !hasValidDepth
+                ? 'Nhập số đời là số nguyên dương.'
+                : results.length
+                  ? `Tìm thấy ${results.length} người trong gia phả.`
+                  : 'Chưa tìm thấy người phù hợp. Kiểm tra liên kết gia đình và thông tin thứ tự sinh nếu cần phân biệt anh, chị, em.'}
           </p>
           {results.length > 0 && (
             <ul className="space-y-2">
