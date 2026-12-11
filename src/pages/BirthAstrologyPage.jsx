@@ -22,7 +22,7 @@ export default function BirthAstrologyPage() {
   }, [selected, memberDetails]);
 
   return (
-    <section className="mx-auto max-w-2xl rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6">
+    <section className="w-full rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-6 lg:p-8">
       <div className="mb-4 space-y-2 border-b border-line pb-4">
         {selected ? (
           <div className="flex flex-wrap items-center justify-between gap-2">

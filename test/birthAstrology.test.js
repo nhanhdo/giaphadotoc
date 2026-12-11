@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { birthHourBranch, calculateBirthAstrology, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
+import { birthHourBranch, calculateBirthAstrology, calculatePrincipalChart, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
 
 test('Can Chi uses the Vietnamese lunar year on both sides of Tết', () => {
   const before = calculateBirthAstrology({ calendar: 'solar', day: 9, month: 2, year: 2024 });
@@ -50,4 +50,17 @@ test('hour branches change on odd hours and Tý crosses midnight', () => {
   assert.deepEqual(birthHourBranch('01:00'), { name: 'Sửu', start: '01:00', end: '03:00' });
   assert.equal(birthHourBranch('22:59').name, 'Hợi');
   assert.equal(birthHourBranch('24:00'), null);
+});
+
+test('twelve palaces and fourteen major stars match a lasotuvi reference chart', () => {
+  const lunar = { day: 9, month: 8, year: 1984, leap: false };
+  const hour = birthHourBranch('20:00');
+  const chart = calculatePrincipalChart(lunar, hour);
+  assert.deepEqual([chart.menh, chart.than, chart.cuc], ['Hợi', 'Mùi', 'Hỏa lục cục']);
+  assert.equal(chart.palaces.length, 12);
+  assert.equal(chart.palaces.flatMap(({ stars }) => stars).length, 14);
+  assert.deepEqual(chart.palaces.find(({ branch }) => branch === 'Tý').stars, ['Tử Vi']);
+  assert.deepEqual(chart.palaces.find(({ branch }) => branch === 'Thìn').stars, ['Liêm Trinh', 'Thiên Phủ']);
+  assert.equal(calculatePrincipalChart(lunar, null), null);
+  assert.equal(calculatePrincipalChart({ ...lunar, leap: true }, hour), null);
 });

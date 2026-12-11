@@ -116,3 +116,63 @@ export function memberBirthInput(member) {
 
 export const formatBirthDate = ({ day, month, year }, leap = false) =>
   `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}${leap ? ' (tháng nhuận)' : ''}`;
+
+const PALACES = [
+  ['Mệnh', 'Chủ đề về bản thân và cách thể hiện mình.'],
+  ['Phụ Mẫu', 'Chủ đề về cha mẹ và người nuôi dưỡng.'],
+  ['Phúc Đức', 'Chủ đề về dòng họ và nền nếp gia đình.'],
+  ['Điền Trạch', 'Chủ đề về nhà cửa và nơi ở.'],
+  ['Quan Lộc', 'Chủ đề về công việc và vai trò xã hội.'],
+  ['Nô Bộc', 'Chủ đề về bạn bè, đồng nghiệp và người cộng tác.'],
+  ['Thiên Di', 'Chủ đề về môi trường bên ngoài và việc đi xa.'],
+  ['Tật Ách', 'Chủ đề về thể trạng trong cách luận cổ truyền.'],
+  ['Tài Bạch', 'Chủ đề về tiền bạc và cách sử dụng nguồn lực.'],
+  ['Tử Tức', 'Chủ đề về con cái và quan hệ với thế hệ sau.'],
+  ['Phu Thê', 'Chủ đề về hôn nhân và đời sống đôi lứa.'],
+  ['Huynh Đệ', 'Chủ đề về anh chị em trong gia đình.'],
+];
+const CUC = {
+  Thủy: [2, 'Thủy nhị cục'], Mộc: [3, 'Mộc tam cục'], Kim: [4, 'Kim tứ cục'],
+  Thổ: [5, 'Thổ ngũ cục'], Hỏa: [6, 'Hỏa lục cục'],
+};
+const TU_VI_STARS = [
+  [0, 'Tử Vi'], [-1, 'Thiên Cơ'], [-3, 'Thái Dương'], [-4, 'Vũ Khúc'], [-5, 'Thiên Đồng'], [-8, 'Liêm Trinh'],
+];
+const THIEN_PHU_STARS = [
+  [0, 'Thiên Phủ'], [1, 'Thái Âm'], [2, 'Tham Lang'], [3, 'Cự Môn'],
+  [4, 'Thiên Tướng'], [5, 'Thiên Lương'], [6, 'Thất Sát'], [10, 'Phá Quân'],
+];
+const wrap12 = (value) => (value % 12 + 12) % 12;
+
+// Chính tinh, Mệnh, Thân and Cục checked against https://github.com/doanguyen/lasotuvi.
+// Leap-month placement is deliberately deferred until a convention is verified.
+export function calculatePrincipalChart(lunar, hour) {
+  const hourIndex = CHI.indexOf(hour?.name);
+  if (!lunar || lunar.leap || hourIndex < 0) return null;
+
+  const monthPosition = lunar.month + 1; // Tháng Giêng starts at Dần (index 2).
+  const menh = wrap12(monthPosition - hourIndex);
+  const than = wrap12(monthPosition + hourIndex);
+  const yearStem = (lunar.year - 4) % 10;
+  const menhStem = (2 * (yearStem + 1) + wrap12(menh - 2)) % 10;
+  const stemSteps = (menhStem - menh) / 2;
+  const cycle = menh + 12 * ((stemSteps % 5 + 5) % 5);
+  const element = NAP_AM[Math.floor(cycle / 2)].split(' ').at(-1);
+  const [cuc, cucName] = CUC[element];
+
+  const quotient = Math.ceil(lunar.day / cuc);
+  const padding = quotient * cuc - lunar.day;
+  const tuVi = wrap12(quotient + 1 + (padding % 2 ? -padding : padding));
+  const thienPhu = wrap12(4 - tuVi);
+  const starsAt = Array.from({ length: 12 }, () => []);
+  for (const [offset, name] of TU_VI_STARS) starsAt[wrap12(tuVi + offset)].push(name);
+  for (const [offset, name] of THIEN_PHU_STARS) starsAt[wrap12(thienPhu + offset)].push(name);
+
+  return {
+    menh: CHI[menh], than: CHI[than], cuc: cucName,
+    palaces: PALACES.map(([name, meaning], offset) => {
+      const position = wrap12(menh + offset);
+      return { name, meaning, branch: CHI[position], hasThan: position === than, stars: starsAt[position] };
+    }),
+  };
+}

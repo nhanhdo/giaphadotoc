@@ -3,14 +3,14 @@ import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';
 import { Button, Field, Modal, inputCls } from './ui.jsx';
 import {
-  birthHourBranch, calculateBirthAstrology, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
+  birthHourBranch, calculateBirthAstrology, calculatePrincipalChart, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
 } from '../lib/birthAstrology.js';
 
 export default function BirthAstrologyModal({ member, onClose }) {
   const formId = useId();
   return createPortal(
     <Modal title="Xem tử vi" icon={<Sparkles size={18} />} width="max-w-2xl" fullScreenOnMobile onClose={onClose}
-      footer={<Button variant="gold" type="submit" form={formId}>Xem tổng quan</Button>}>
+      footer={<Button variant="gold" type="submit" form={formId}>Xem kết quả</Button>}>
       <BirthAstrologyForm member={member} formId={formId} />
     </Modal>,
     document.body,
@@ -61,7 +61,7 @@ export function BirthAstrologyForm({ member, formId }) {
       return setError('Nhập giờ sinh hoặc chọn “Không rõ giờ sinh”.');
     }
     setError('');
-    setResult({ ...overview, hour, birthTime: unknownTime ? null : birthTime });
+    setResult({ ...overview, hour, chart: calculatePrincipalChart(overview.lunar, hour), birthTime: unknownTime ? null : birthTime });
   }
 
   return (
@@ -71,50 +71,54 @@ export function BirthAstrologyForm({ member, formId }) {
           {member && <><strong className="text-ink">{member.fullName}</strong> · </>}Lịch Việt Nam (UTC+7).
           Thông tin chỉnh ở đây chỉ dùng trong lần xem này.
         </p>
-        <Field label="Loại lịch">
-          <select className={inputCls} value={input.calendar} onChange={(event) => switchCalendar(event.target.value)}>
-            <option value="solar">Dương lịch</option><option value="lunar">Âm lịch</option>
-          </select>
-        </Field>
-        <fieldset className="grid grid-cols-3 gap-2">
-          <legend className="mb-2 text-sm font-semibold text-ink">Ngày sinh {input.calendar === 'lunar' ? 'âm lịch' : 'dương lịch'}</legend>
-          {[
-            ['day', 'Ngày', 1, 31, 2],
-            ['month', 'Tháng', 1, 12, 2],
-            ['year', 'Năm', FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, 4],
-          ].map(([key, label, min, max, length]) => (
-            <Field key={key} label={label}>
-              <input className={`${inputCls} min-h-11`} inputMode="numeric" autoComplete="off" value={input[key] ?? ''}
-                maxLength={length} placeholder={key === 'year' ? 'yyyy' : key === 'day' ? 'dd' : 'mm'}
-                onChange={(event) => updateInput(key, event.target.value.replace(/\D/g, '').slice(0, length))}
-                aria-required="true" aria-description={`Từ ${min} đến ${max}`} />
+        <div className={formId ? 'space-y-4' : 'grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8'}>
+          <div className="min-w-0 space-y-4">
+            <Field label="Loại lịch">
+              <select className={inputCls} value={input.calendar} onChange={(event) => switchCalendar(event.target.value)}>
+                <option value="solar">Dương lịch</option><option value="lunar">Âm lịch</option>
+              </select>
             </Field>
-          ))}
-        </fieldset>
-        {input.calendar === 'lunar' && (leapAllowed || input.leap) && (
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" checked={input.leap} onChange={(event) => updateInput('leap', event.target.checked)} /> Tháng nhuận
-          </label>
-        )}
-        <fieldset className="rounded-xl border border-line p-3">
-          <legend className="px-1 text-sm font-semibold">Giờ sinh</legend>
-          <label className="flex min-h-9 items-center gap-2 text-sm">
-            <input type="checkbox" checked={unknownTime} onChange={(event) => {
-              setUnknownTime(event.target.checked);
-              resetResult();
-            }} /> Không rõ giờ sinh
-          </label>
-          {!unknownTime && (
-            <Field label="Giờ sinh theo giờ Việt Nam">
-              <input type="time" className={`${inputCls} min-h-11`} value={birthTime} onChange={(event) => {
-                setBirthTime(event.target.value);
+            <fieldset className="grid grid-cols-3 gap-2">
+              <legend className="mb-2 text-sm font-semibold text-ink">Ngày sinh {input.calendar === 'lunar' ? 'âm lịch' : 'dương lịch'}</legend>
+              {[
+                ['day', 'Ngày', 1, 31, 2],
+                ['month', 'Tháng', 1, 12, 2],
+                ['year', 'Năm', FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, 4],
+              ].map(([key, label, min, max, length]) => (
+                <Field key={key} label={label}>
+                  <input className={`${inputCls} min-h-11`} inputMode="numeric" autoComplete="off" value={input[key] ?? ''}
+                    maxLength={length} placeholder={key === 'year' ? 'yyyy' : key === 'day' ? 'dd' : 'mm'}
+                    onChange={(event) => updateInput(key, event.target.value.replace(/\D/g, '').slice(0, length))}
+                    aria-required="true" aria-description={`Từ ${min} đến ${max}`} />
+                </Field>
+              ))}
+            </fieldset>
+            {input.calendar === 'lunar' && (leapAllowed || input.leap) && (
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" checked={input.leap} onChange={(event) => updateInput('leap', event.target.checked)} /> Tháng nhuận
+              </label>
+            )}
+          </div>
+          <fieldset className="rounded-xl border border-line p-3">
+            <legend className="px-1 text-sm font-semibold">Giờ sinh</legend>
+            <label className="flex min-h-9 items-center gap-2 text-sm">
+              <input type="checkbox" checked={unknownTime} onChange={(event) => {
+                setUnknownTime(event.target.checked);
                 resetResult();
-              }} />
-            </Field>
-          )}
-        </fieldset>
+              }} /> Không rõ giờ sinh
+            </label>
+            {!unknownTime && (
+              <Field label="Giờ sinh theo giờ Việt Nam">
+                <input type="time" className={`${inputCls} min-h-11`} value={birthTime} onChange={(event) => {
+                  setBirthTime(event.target.value);
+                  resetResult();
+                }} />
+              </Field>
+            )}
+          </fieldset>
+        </div>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-        {!formId && <Button variant="gold" className="min-h-11 w-full sm:w-auto" type="submit">Xem tổng quan</Button>}
+        {!formId && <Button variant="gold" className="min-h-11 w-full sm:w-auto" type="submit">Xem kết quả</Button>}
       </form>
       {result && (
         <section className="mt-5 space-y-4">
@@ -148,9 +152,11 @@ export function BirthAstrologyForm({ member, formId }) {
             <p className="text-sm leading-relaxed">Con giáp <strong>{result.zodiac}</strong> gợi đến {result.symbol}. Nạp âm <strong>{result.napAm}</strong> thuộc hành <strong>{result.element}</strong>, có hình tượng là {result.napAmMeaning}.</p>
             <p className="mt-2 text-sm text-muted">Hai năm Can Chi liên tiếp dùng chung một nạp âm trong vòng 60 năm.</p>
           </div>
-          <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
-            {result.birthTime ? 'Ứng dụng chưa có bộ tính lá số 12 cung đã được kiểm chứng.' : 'Lá số 12 cung cần giờ sinh và bộ tính đã được kiểm chứng. Hiện có thể xem tổng quan theo tuổi.'}
-          </p>
+          {result.chart ? <PrincipalChart chart={result.chart} wide={!formId} /> : (
+            <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
+              {!result.hour ? 'Cần giờ sinh để lập lá số 12 cung.' : 'Chưa lập lá số cho tháng sinh nhuận vì các cách an cung theo tháng nhuận cần được đối chiếu thêm.'}
+            </p>
+          )}
           <p className="text-xs text-muted">Nội dung mang tính tham khảo theo quan niệm dân gian.</p>
         </section>
       )}
@@ -168,5 +174,31 @@ function ResultFacts({ facts }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function PrincipalChart({ chart, wide }) {
+  return (
+    <section className="rounded-2xl border border-gold-300/60 bg-surface p-4">
+      <h3 className="font-serif text-lg font-bold text-gold-600">Lá số 12 cung · Chính tinh</h3>
+      <p className="mb-3 mt-1 text-sm text-muted">Mở từng cung để xem ý nghĩa và chính tinh. Lá số này gồm 14 chính tinh.</p>
+      <ResultFacts facts={[
+        ['Mệnh an tại', chart.menh], ['Thân an tại', chart.than], ['Ngũ hành Cục', chart.cuc],
+      ]} />
+      <div className={`mt-4 grid items-start gap-2 sm:grid-cols-2 ${wide ? 'lg:grid-cols-3' : ''}`}>
+        {chart.palaces.map((palace) => (
+          <details key={palace.name} className="rounded-xl border border-line bg-paper">
+            <summary className="cursor-pointer px-3 py-2.5 text-sm">
+              <strong>{palace.name}</strong> <span className="text-muted">· {palace.branch}</span>
+              {palace.hasThan && <span className="ml-1.5 rounded-full bg-gold-100 px-1.5 py-0.5 text-xs font-semibold text-gold-600">An Thân</span>}
+            </summary>
+            <div className="space-y-2 px-3 pb-3 text-sm">
+              <p className="text-muted">{palace.meaning}</p>
+              <p className="font-semibold">{palace.stars.join(' · ') || 'Vô chính diệu · không có chính tinh tọa cung'}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
