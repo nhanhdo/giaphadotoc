@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { GitBranch } from 'lucide-react';
 import { api } from '../api.js';
 import { useApp } from '../context.js';
@@ -14,11 +14,11 @@ export default function BranchFormModal({ founder: initialFounder, onClose, onSa
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const byFounder = useMemo(() => new Map(branches.map((branch) => [branch.founderId, branch])), [branches]);
-  const candidates = useMemo(() => ({
-    members: index.members.filter((member) => member.isLineage && !byFounder.has(member.id)),
-  }), [index, byFounder]);
+  const founderInputId = useId();
+  const canFoundBranch = useCallback((member) => member.isLineage && !byFounder.has(member.id), [byFounder]);
+  const hasCandidates = index.members.some(canFoundBranch);
   const parent = founder && parentBranchOf(index, byFounder, founder.id);
-  const validFounder = founder && index.byId.get(founder.id)?.isLineage && !byFounder.has(founder.id);
+  const validFounder = founder && index.byId.has(founder.id) && canFoundBranch(index.byId.get(founder.id));
 
   const submit = async (event) => {
     event.preventDefault();
@@ -55,14 +55,15 @@ export default function BranchFormModal({ founder: initialFounder, onClose, onSa
     >
       <div className="space-y-4">
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-muted">Người khởi chi</p>
+          <label htmlFor={!founder && hasCandidates ? founderInputId : undefined} className="mb-1.5 block text-xs font-semibold text-muted">Người khởi chi</label>
           {founder ? (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3 py-2">
               <span className="min-w-0 break-words text-sm font-medium">{founder.fullName} · Đời {founder.generation}</span>
               <Button variant="ghost" disabled={busy} onClick={() => setFounder(null)}>Đổi</Button>
             </div>
-          ) : candidates.members.length ? (
-            <SearchBox index={candidates} onPick={setFounder} placeholder="Tìm người khởi chi…" className="[&>ul]:min-w-0" />
+          ) : hasCandidates ? (
+            <SearchBox id={founderInputId} index={index} filter={canFoundBranch} onPick={setFounder}
+              placeholder="Tìm người khởi chi…" inlineResults />
           ) : (
             <p className="text-sm text-muted">Không còn thành viên đủ điều kiện khởi chi.</p>
           )}

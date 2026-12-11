@@ -7,7 +7,7 @@ import { lifeSpan } from '../lib/format.js';
  * Ô tìm kiếm nhanh theo tên (không dấu), dùng chỉ mục cục bộ.
  * variant: 'header' (nền tối, bo tròn) | 'default'
  */
-export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên, tên tự, tên hiệu…', className = '', autoFocus, id, filter, variant = 'default' }) {
+export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên, tên tự, tên hiệu…', className = '', autoFocus, id, filter, variant = 'default', inlineResults = false }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -77,7 +77,9 @@ export default function SearchBox({ index, onPick, placeholder = 'Tìm theo tên
         </kbd>
       )}
       {open && q && (
-        <ul className="pop-in absolute z-50 mt-2 max-h-96 w-full min-w-80 overflow-y-auto rounded-2xl border border-[#eadfcb] bg-surface p-1.5 shadow-[var(--shadow-float)]">
+        <ul className={`pop-in mt-2 w-full overflow-y-auto rounded-2xl border border-[#eadfcb] bg-surface p-1.5 shadow-[var(--shadow-float)] ${
+          inlineResults ? 'max-h-52' : 'absolute z-50 max-h-96 min-w-80'
+        }`}>
           {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-[#a3957f]">Không tìm thấy “{q}”</li>}
           {results.map((m, i) => (
             <li
