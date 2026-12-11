@@ -1,4 +1,4 @@
-import { DatabaseBackup, GitCompare, Inbox, Sparkles } from 'lucide-react';
+import { DatabaseBackup, GitCompare, Inbox } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { createMemberDetailsCache } from './lib/memberDetails.js';
@@ -20,7 +20,6 @@ import MembersPage from './pages/MembersPage.jsx';
 import MemorialsPage from './pages/MemorialsPage.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
 import BackupPage from './pages/BackupPage.jsx';
-import BirthAstrologyPage from './pages/BirthAstrologyPage.jsx';
 import BranchesPage from './pages/BranchesPage.jsx';
 import BranchFormModal from './components/BranchFormModal.jsx';
 
@@ -196,12 +195,6 @@ function AuthedApp({ user, clanName, onLogout, onCalendarTokenChanged }) {
     page = (
       <PageFrame icon={DatabaseBackup} title="Sao lưu dữ liệu" desc="Tải dữ liệu gia phả về máy hoặc lưu bản sao riêng tư trên cloud.">
         <BackupPage canRestore={can('backup:restore')} onRestored={afterChange} />
-      </PageFrame>
-    );
-  else if (route === '/tu-vi')
-    page = (
-      <PageFrame icon={Sparkles} title="Xem tử vi" desc="Tra Can Chi, con giáp và nạp âm theo ngày sinh âm lịch Việt Nam.">
-        <BirthAstrologyPage />
       </PageFrame>
     );
   else if (loadError)
