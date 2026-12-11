@@ -217,21 +217,24 @@ function FolkYearOutlook({ birthLunarYear }) {
       value: outlook.tamTai ? `Năm thứ ${outlook.tamTai}/3` : 'Ngoài chu kỳ Tam Tai',
       caution: Boolean(outlook.tamTai),
       context: `Nhóm tuổi này gặp Tam Tai vào năm ${outlook.tamTaiYears.join(', ')}.`,
-      custom: outlook.tamTai ? 'Một số gia đình cân nhắc khi khởi công hoặc bắt đầu việc lớn.' : null,
+      custom: 'Nếu gia đình có tục kiêng khởi công hoặc bắt đầu việc lớn trong năm Tam Tai, hãy bàn trước về thời điểm phù hợp.',
+      advice: 'Trước khi đầu tư hoặc ký hợp đồng lớn, kiểm tra điều khoản, tính khoản dự phòng và chia công việc thành từng giai đoạn.',
     },
     {
       name: 'Kim Lâu',
       value: outlook.kimLau ?? 'Không gặp theo cách chia 9',
       caution: Boolean(outlook.kimLau),
       context: `Tuổi mụ chia 9 dư ${outlook.kimLauRemainder}.`,
-      custom: outlook.kimLau ? 'Một số gia đình xét tuổi người cưới khi chọn năm cưới hỏi hoặc xét tuổi người đứng nhà trước khi làm nhà.' : null,
+      custom: 'Nếu hai bên coi trọng tục xem Kim Lâu, hãy thống nhất cách chọn ngày cưới trước khi đặt cọc.',
+      advice: 'Khi chuẩn bị cưới, chốt ngân sách và xem kỹ điều khoản đổi ngày, hoàn cọc. Nếu đang tính xây nhà, rà lại chi phí và tiến độ trước khi ký hợp đồng.',
     },
     {
       name: 'Hoang Ốc',
       value: outlook.hoangOc ?? 'Chưa xét theo cách đếm từ 10 tuổi',
       caution: outlook.hoangOcCaution,
       context: 'Xét cung theo tuổi mụ, thường dùng khi xem tuổi làm nhà.',
-      custom: outlook.hoangOcCaution ? 'Một số gia đình cân nhắc thời điểm động thổ hoặc xây nhà khi gặp cung này.' : null,
+      custom: 'Nếu gia đình có tục kiêng động thổ ở cung này, hãy bàn về thời điểm khởi công khi lịch còn linh hoạt.',
+      advice: 'Trước khi xây, kiểm tra hồ sơ và giấy phép cần thiết, thống nhất biện pháp an toàn với nhà thầu và để riêng một khoản cho chi phí phát sinh.',
     },
   ];
 
@@ -254,20 +257,35 @@ function FolkYearOutlook({ birthLunarYear }) {
             {outlook.lunarNewYear && ` · tính từ Tết ${formatBirthDate(outlook.lunarNewYear)} dương lịch`}
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {entries.map(({ name, value, caution, context, custom }) => (
+            {entries.map(({ name, value, caution, context, custom, advice }) => (
               <div key={name} className={`rounded-xl border border-line p-3 ${caution ? 'bg-gold-100/60' : 'bg-paper'}`}>
                 <h4 className="text-sm font-semibold">{name}</h4>
                 <p className="mt-1 text-sm font-bold text-accent-800">{value}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">{context}</p>
-                {custom && <p className="mt-2 text-xs leading-relaxed text-muted">{custom}</p>}
+                {caution && (
+                  <div className="mt-3 space-y-2 border-t border-line pt-3 text-sm leading-relaxed">
+                    <p><strong>Theo tập tục</strong> · {custom}</p>
+                    <p><strong>Việc nên làm</strong> · {advice}</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted">Cách tính và kiêng kỵ có thể khác theo vùng và từng gia đình.</p>
+          <p className="mt-3 text-xs text-muted">Kiêng kỵ tùy theo tập tục của từng gia đình. Khi quyết định việc lớn, hãy cân nhắc điều kiện thực tế.</p>
         </>
       ) : (
         <p className="mt-3 text-sm text-muted">Nhập năm từ {Math.max(FIRST_BIRTH_YEAR, birthLunarYear)} đến {LAST_BIRTH_YEAR}.</p>
       )}
+      <details className="mt-4 rounded-xl border border-line bg-paper">
+        <summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold">
+          Làm gì khi lo về bùa Lỗ Ban?
+        </summary>
+        <div className="space-y-2 px-3 pb-3 text-sm leading-relaxed text-muted">
+          <p>Nếu gia đình muốn làm theo tín ngưỡng để an tâm, có thể dọn dẹp nhà cửa và cầu an theo nếp nhà.</p>
+          <p>Nếu thấy vật lạ trong nhà, hãy chụp ảnh tại chỗ và hỏi người phụ trách thi công. Khi vật nằm trong ổ điện, tường hoặc kết cấu nhà, nhờ thợ chuyên môn kiểm tra và tháo gỡ an toàn.</p>
+          <p>Nếu có sự cố như chập điện, nứt tường hoặc thấm nước, ưu tiên tìm và xử lý nguyên nhân. Tránh đốt vật lạ hoặc trả tiền cho người hứa giải bùa chắc chắn.</p>
+        </div>
+      </details>
     </section>
   );
 }
