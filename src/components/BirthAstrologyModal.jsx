@@ -278,12 +278,29 @@ function FolkYearOutlook({ birthLunarYear }) {
       )}
       <details className="mt-4 rounded-xl border border-line bg-paper">
         <summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold">
-          Làm gì khi lo về bùa Lỗ Ban?
+          Bùa Lỗ Ban trong dân gian
         </summary>
         <div className="space-y-2 px-3 pb-3 text-sm leading-relaxed text-muted">
-          <p>Nếu gia đình muốn làm theo tín ngưỡng để an tâm, có thể dọn dẹp nhà cửa và cầu an theo nếp nhà.</p>
-          <p>Nếu thấy vật lạ trong nhà, hãy chụp ảnh tại chỗ và hỏi người phụ trách thi công. Khi vật nằm trong ổ điện, tường hoặc kết cấu nhà, nhờ thợ chuyên môn kiểm tra và tháo gỡ an toàn.</p>
-          <p>Nếu có sự cố như chập điện, nứt tường hoặc thấm nước, ưu tiên tìm và xử lý nguyên nhân. Tránh đốt vật lạ hoặc trả tiền cho người hứa giải bùa chắc chắn.</p>
+          <p>Dưới đây là hai dạng được nhắc trong tư liệu về tục dựng nhà. Các ghi chép này chưa đủ để xác định tổng số loại bùa Lỗ Ban.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="rounded-xl border border-line bg-surface p-3">
+              <h4 className="font-bold text-ink">Lá phù treo ở mái nhà</h4>
+              <dl className="mt-2 space-y-2">
+                <div><dt className="font-semibold text-ink">Hình dáng</dt><dd>Lá phù treo ở phần mái. Tư liệu chỉ mô tả vị trí treo, chưa xác định được mẫu nét vẽ hay màu giấy.</dd></div>
+                <div><dt className="font-semibold text-ink">Mục đích theo tập tục</dt><dd>Cầu bình an cho ngôi nhà, gắn với tục dựng mái ở miền Trung.</dd></div>
+              </dl>
+              <a className="mt-2 inline-block font-semibold text-accent-800 underline" href="https://tuvihangngay.vn/bua-lo-ban-tren-nha-trong-tin-nguong-dan-gian-viet-nam" target="_blank" rel="noopener noreferrer">Tư liệu về lá phù trên mái nhà</a>
+            </article>
+            <article className="rounded-xl border border-line bg-surface p-3">
+              <h4 className="font-bold text-ink">Hình nhân «tát ra»</h4>
+              <dl className="mt-2 space-y-2">
+                <div><dt className="font-semibold text-ink">Hình dáng</dt><dd>Giai thoại tả hai hình người ở cửa, với động tác như đang gạt ra ngoài. Chất liệu và kích cỡ không được nêu rõ.</dd></div>
+                <div><dt className="font-semibold text-ink">Mục đích trong giai thoại</dt><dd>Tượng trưng cho việc đẩy của cải ra khỏi nhà. Chuyện gắn với mâu thuẫn giữa thợ mộc và chủ nhà.</dd></div>
+              </dl>
+              <a className="mt-2 inline-block font-semibold text-accent-800 underline" href="https://www.nguyentruongto.info/bao-chi/bien-kh-o?start=430" target="_blank" rel="noopener noreferrer">Giai thoại về hình nhân</a>
+            </article>
+          </div>
+          <p>Các mục đích trên phản ánh tín ngưỡng và giai thoại dân gian. Chỉ dựa vào hình dáng thì không thể xác định một vật là bùa.</p>
         </div>
       </details>
     </section>
