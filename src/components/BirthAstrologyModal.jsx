@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';
 import { Button, Field, Modal, inputCls } from './ui.jsx';
 import {
-  calculateBirthAstrology, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
+  birthHourBranch, calculateBirthAstrology, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
 } from '../lib/birthAstrology.js';
 
 export default function BirthAstrologyModal({ member, onClose }) {
@@ -56,11 +56,12 @@ export function BirthAstrologyForm({ member, formId }) {
     event.preventDefault();
     const overview = calculateBirthAstrology(input);
     if (overview.error) return setError(overview.error);
-    if (!unknownTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime)) {
+    const hour = unknownTime ? null : birthHourBranch(birthTime);
+    if (!unknownTime && !hour) {
       return setError('Nhập giờ sinh hoặc chọn “Không rõ giờ sinh”.');
     }
     setError('');
-    setResult({ ...overview, birthTime: unknownTime ? null : birthTime });
+    setResult({ ...overview, hour, birthTime: unknownTime ? null : birthTime });
   }
 
   return (
@@ -119,20 +120,33 @@ export function BirthAstrologyForm({ member, formId }) {
         <section className="mt-5 space-y-4">
           <div className="rounded-2xl border border-gold-300/60 bg-gold-100 p-4">
             <h3 ref={headingRef} tabIndex={-1} className="mb-3 font-serif text-lg font-bold text-gold-600">Tổng quan theo tuổi</h3>
-            <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-              {[
-                ['Can Chi', result.canChi], ['Con giáp', result.zodiac], ['Nạp âm', result.napAm],
-                ['Ngày dương', formatBirthDate(result.solar)],
-                ['Ngày âm', formatBirthDate(result.lunar, result.lunar.leap)],
-                ['Giờ sinh', result.birthTime ?? 'Không rõ'],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="mt-1 font-bold text-ink">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-sm">Trong dân gian, con giáp {result.zodiac} thường gợi đến {result.symbol}. Nạp âm {result.napAm} là tên gọi truyền thống gắn với năm sinh âm lịch.</p>
+            <ResultFacts facts={[
+              ['Năm âm lịch', result.lunar.year], ['Can Chi năm sinh', result.canChi],
+              ['Con giáp', result.zodiac], ['Nạp âm', result.napAm], ['Hành nạp âm', result.element],
+            ]} />
+          </div>
+
+          <div className="rounded-2xl border border-line p-4">
+            <h3 className="mb-3 font-serif text-base font-bold text-ink">Ngày giờ sinh</h3>
+            <ResultFacts facts={[
+              ['Ngày dương', formatBirthDate(result.solar)],
+              ['Ngày âm', formatBirthDate(result.lunar, result.lunar.leap)],
+              ['Thứ trong tuần', result.weekday],
+              ['Can Chi tháng âm', result.monthCanChi], ['Can Chi ngày', result.dayCanChi],
+              ['Giờ sinh (UTC+7)', result.birthTime ?? 'Không rõ'],
+              ...(result.hour ? [['Giờ theo địa chi', `Giờ ${result.hour.name}`]] : []),
+            ]} />
+            {result.hour && <p className="mt-3 text-sm text-muted">Giờ {result.hour.name} tính từ {result.hour.start} đến trước {result.hour.end}{result.hour.name === 'Tý' ? ' sáng hôm sau' : ''}.</p>}
+            {result.lunar.leap && <p className="mt-2 text-sm text-muted">Tháng nhuận giữ Can Chi của tháng thường cùng số.</p>}
+            {result.lunar.year < result.solar.year && (
+              <p className="mt-2 text-sm text-muted">Ngày này trước Tết âm lịch năm {result.solar.year}, nên Can Chi năm sinh vẫn thuộc năm âm lịch {result.lunar.year}.</p>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-line p-4">
+            <h3 className="mb-2 font-serif text-base font-bold text-ink">Ý nghĩa theo dân gian</h3>
+            <p className="text-sm leading-relaxed">Con giáp <strong>{result.zodiac}</strong> gợi đến {result.symbol}. Nạp âm <strong>{result.napAm}</strong> thuộc hành <strong>{result.element}</strong>, có hình tượng là {result.napAmMeaning}.</p>
+            <p className="mt-2 text-sm text-muted">Hai năm Can Chi liên tiếp dùng chung một nạp âm trong vòng 60 năm.</p>
           </div>
           <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
             {result.birthTime ? 'Ứng dụng chưa có bộ tính lá số 12 cung đã được kiểm chứng.' : 'Lá số 12 cung cần giờ sinh và bộ tính đã được kiểm chứng. Hiện có thể xem tổng quan theo tuổi.'}
@@ -141,5 +155,18 @@ export function BirthAstrologyForm({ member, formId }) {
         </section>
       )}
     </>
+  );
+}
+
+function ResultFacts({ facts }) {
+  return (
+    <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-xs text-muted">{label}</dt>
+          <dd className="mt-1 font-bold text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

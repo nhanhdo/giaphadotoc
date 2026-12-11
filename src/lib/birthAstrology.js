@@ -1,4 +1,4 @@
-import { canChiYear, lunarToSolar, parseISO, solarToLunar } from '../shared/lunar.js';
+import { canChiDay, canChiYear, lunarToSolar, parseISO, solarToLunar, weekdayVN } from '../shared/lunar.js';
 
 export const FIRST_BIRTH_YEAR = 1800;
 export const LAST_BIRTH_YEAR = 2199;
@@ -20,6 +20,27 @@ const NAP_AM = [
   'Phú Đăng Hỏa', 'Thiên Hà Thủy', 'Đại Trạch Thổ', 'Thoa Xuyến Kim', 'Tang Đố Mộc',
   'Đại Khê Thủy', 'Sa Trung Thổ', 'Thiên Thượng Hỏa', 'Thạch Lựu Mộc', 'Đại Hải Thủy',
 ];
+
+const NAP_AM_MEANINGS = [
+  'kim loại dưới biển', 'lửa trong lò', 'cây trong rừng lớn', 'đất ven đường', 'kim loại ở lưỡi kiếm',
+  'lửa trên đỉnh núi', 'nước dưới khe', 'đất trên thành', 'kim loại như sáp trắng', 'cây dương liễu',
+  'nước trong nguồn', 'đất trên mái nhà', 'lửa sấm sét', 'cây tùng bách', 'nước sông chảy dài',
+  'kim loại trong cát', 'lửa dưới chân núi', 'cây trên đất bằng', 'đất trên vách', 'kim loại dát mỏng',
+  'lửa đèn', 'nước từ trời', 'đất vùng đầm lớn', 'kim loại làm trang sức', 'cây dâu',
+  'nước khe lớn', 'đất pha cát', 'lửa trên trời', 'cây lựu', 'nước biển lớn',
+];
+
+const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+const CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+
+export function birthHourBranch(time) {
+  if (typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+  const index = Math.floor((Number(time.slice(0, 2)) + 1) / 2) % 12;
+  const start = (index * 2 + 23) % 24;
+  const end = (start + 2) % 24;
+  const fmt = (hour) => `${String(hour).padStart(2, '0')}:00`;
+  return { name: CHI[index], start: fmt(start), end: fmt(end) };
+}
 
 const sameDate = (a, b) => a.day === b.day && a.month === b.month && a.year === b.year;
 export const supportedYear = (year) => Number.isInteger(year) && year >= FIRST_BIRTH_YEAR && year <= LAST_BIRTH_YEAR;
@@ -60,7 +81,18 @@ export function calculateBirthAstrology({ calendar, day, month, year, leap = fal
     lunar = solarToLunar(date.day, date.month, date.year);
   }
   const [zodiac, symbol] = ZODIAC[(lunar.year - 4) % 12];
-  return { solar, lunar, zodiac, symbol, canChi: canChiYear(lunar.year), napAm: NAP_AM[Math.floor(((lunar.year - 4) % 60) / 2)] };
+  const napAmIndex = Math.floor(((lunar.year - 4) % 60) / 2);
+  const napAm = NAP_AM[napAmIndex];
+  // Monthly Can Chi follows the numbered Vietnamese lunar month, including its leap repetition.
+  const monthCan = CAN[(lunar.year * 12 + lunar.month + 3) % 10];
+  const monthChi = CHI[(lunar.month + 1) % 12];
+  return {
+    solar, lunar, zodiac, symbol, canChi: canChiYear(lunar.year), napAm,
+    element: napAm.split(' ').at(-1), napAmMeaning: NAP_AM_MEANINGS[napAmIndex],
+    monthCanChi: `${monthCan} ${monthChi}`,
+    dayCanChi: canChiDay(solar.day, solar.month, solar.year),
+    weekday: weekdayVN(solar),
+  };
 }
 
 export function memberBirthInput(member) {

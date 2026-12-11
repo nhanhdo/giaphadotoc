@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calculateBirthAstrology, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
+import { birthHourBranch, calculateBirthAstrology, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
 
 test('Can Chi uses the Vietnamese lunar year on both sides of Tết', () => {
   const before = calculateBirthAstrology({ calendar: 'solar', day: 9, month: 2, year: 2024 });
@@ -29,4 +29,25 @@ test('a complete lunar profile can be used without time and invalid dates fail',
   const profile = memberBirthInput({ birthLunarDay: 1, birthLunarMonth: 6, birthLunarYear: 2025, birthLunarLeap: true });
   assert.deepEqual(calculateBirthAstrology(profile).solar, { day: 25, month: 7, year: 2025 });
   assert.ok(calculateBirthAstrology({ calendar: 'solar', day: 30, month: 2, year: 2024 }).error);
+});
+
+test('month and day Can Chi follow the Vietnamese lunar calendar', () => {
+  const firstDay = calculateBirthAstrology({ calendar: 'solar', day: 10, month: 2, year: 2024 });
+  assert.equal(firstDay.monthCanChi, 'Bính Dần');
+  assert.equal(firstDay.dayCanChi, 'Giáp Thìn');
+  assert.equal(firstDay.weekday, 'Thứ Bảy');
+  assert.equal(firstDay.element, 'Hỏa');
+  assert.equal(firstDay.napAmMeaning, 'lửa đèn');
+
+  const month = { calendar: 'lunar', day: 1, month: 2, year: 2023 };
+  assert.equal(calculateBirthAstrology(month).monthCanChi, calculateBirthAstrology({ ...month, leap: true }).monthCanChi);
+});
+
+test('hour branches change on odd hours and Tý crosses midnight', () => {
+  const ty = { name: 'Tý', start: '23:00', end: '01:00' };
+  assert.deepEqual(birthHourBranch('23:00'), ty);
+  assert.deepEqual(birthHourBranch('00:59'), ty);
+  assert.deepEqual(birthHourBranch('01:00'), { name: 'Sửu', start: '01:00', end: '03:00' });
+  assert.equal(birthHourBranch('22:59').name, 'Hợi');
+  assert.equal(birthHourBranch('24:00'), null);
 });
