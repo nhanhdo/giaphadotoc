@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';
 import { Button, Field, Modal, inputCls } from './ui.jsx';
 import {
-  birthHourBranch, calculateBirthAstrology, calculatePrincipalChart, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
+  birthHourBranch, calculateBirthAstrology, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
 } from '../lib/birthAstrology.js';
+import { solarToLunar, todayVN } from '../shared/lunar.js';
 
 export default function BirthAstrologyModal({ member, onClose }) {
   const formId = useId();
@@ -152,6 +153,7 @@ export function BirthAstrologyForm({ member, formId }) {
             <p className="text-sm leading-relaxed">Con giáp <strong>{result.zodiac}</strong> gợi đến {result.symbol}. Nạp âm <strong>{result.napAm}</strong> thuộc hành <strong>{result.element}</strong>, có hình tượng là {result.napAmMeaning}.</p>
             <p className="mt-2 text-sm text-muted">Hai năm Can Chi liên tiếp dùng chung một nạp âm trong vòng 60 năm.</p>
           </div>
+          <FolkYearOutlook birthLunarYear={result.lunar.year} />
           {result.chart ? <PrincipalChart chart={result.chart} wide={!formId} /> : (
             <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
               {!result.hour ? 'Cần giờ sinh để lập lá số 12 cung.' : 'Chưa lập lá số cho tháng sinh nhuận vì các cách an cung theo tháng nhuận cần được đối chiếu thêm.'}
@@ -199,6 +201,73 @@ function PrincipalChart({ chart, wide }) {
           </details>
         ))}
       </div>
+    </section>
+  );
+}
+
+function FolkYearOutlook({ birthLunarYear }) {
+  const [year, setYear] = useState(() => {
+    const today = todayVN();
+    return String(Math.max(birthLunarYear, solarToLunar(today.day, today.month, today.year).year));
+  });
+  const outlook = year.length === 4 ? calculateFolkYear(birthLunarYear, Number(year)) : null;
+  const entries = outlook && [
+    {
+      name: 'Tam Tai',
+      value: outlook.tamTai ? `Năm thứ ${outlook.tamTai}/3` : 'Ngoài chu kỳ Tam Tai',
+      caution: Boolean(outlook.tamTai),
+      context: `Nhóm tuổi này gặp Tam Tai vào năm ${outlook.tamTaiYears.join(', ')}.`,
+      custom: outlook.tamTai ? 'Một số gia đình cân nhắc khi khởi công hoặc bắt đầu việc lớn.' : null,
+    },
+    {
+      name: 'Kim Lâu',
+      value: outlook.kimLau ?? 'Không gặp theo cách chia 9',
+      caution: Boolean(outlook.kimLau),
+      context: `Tuổi mụ chia 9 dư ${outlook.kimLauRemainder}.`,
+      custom: outlook.kimLau ? 'Một số gia đình xét tuổi người cưới khi chọn năm cưới hỏi hoặc xét tuổi người đứng nhà trước khi làm nhà.' : null,
+    },
+    {
+      name: 'Hoang Ốc',
+      value: outlook.hoangOc ?? 'Chưa xét theo cách đếm từ 10 tuổi',
+      caution: outlook.hoangOcCaution,
+      context: 'Xét cung theo tuổi mụ, thường dùng khi xem tuổi làm nhà.',
+      custom: outlook.hoangOcCaution ? 'Một số gia đình cân nhắc thời điểm động thổ hoặc xây nhà khi gặp cung này.' : null,
+    },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-gold-300/60 bg-surface p-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="font-serif text-lg font-bold text-gold-600">Vận hạn & kiêng kỵ theo năm</h3>
+          <p className="mt-1 text-sm text-muted">Xem tập tục cưới hỏi, làm nhà và bắt đầu việc lớn.</p>
+        </div>
+        <Field label="Năm muốn xem" className="w-32 max-w-full">
+          <input className={`${inputCls} min-h-11`} inputMode="numeric" maxLength={4} value={year}
+            onChange={(event) => setYear(event.target.value.replace(/\D/g, '').slice(0, 4))} />
+        </Field>
+      </div>
+      {outlook ? (
+        <>
+          <p className="mt-3 text-sm text-muted">
+            <strong className="text-ink">{outlook.canChi} · {outlook.age} tuổi mụ</strong>
+            {outlook.lunarNewYear && ` · tính từ Tết ${formatBirthDate(outlook.lunarNewYear)} dương lịch`}
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {entries.map(({ name, value, caution, context, custom }) => (
+              <div key={name} className={`rounded-xl border border-line p-3 ${caution ? 'bg-gold-100/60' : 'bg-paper'}`}>
+                <h4 className="text-sm font-semibold">{name}</h4>
+                <p className="mt-1 text-sm font-bold text-accent-800">{value}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{context}</p>
+                {custom && <p className="mt-2 text-xs leading-relaxed text-muted">{custom}</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-muted">Cách tính và kiêng kỵ có thể khác theo vùng và từng gia đình.</p>
+        </>
+      ) : (
+        <p className="mt-3 text-sm text-muted">Nhập năm từ {Math.max(FIRST_BIRTH_YEAR, birthLunarYear)} đến {LAST_BIRTH_YEAR}.</p>
+      )}
     </section>
   );
 }

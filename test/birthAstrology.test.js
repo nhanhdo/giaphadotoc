@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { birthHourBranch, calculateBirthAstrology, calculatePrincipalChart, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
+import { birthHourBranch, calculateBirthAstrology, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
 
 test('Can Chi uses the Vietnamese lunar year on both sides of Tết', () => {
   const before = calculateBirthAstrology({ calendar: 'solar', day: 9, month: 2, year: 2024 });
@@ -63,4 +63,24 @@ test('twelve palaces and fourteen major stars match a lasotuvi reference chart',
   assert.deepEqual(chart.palaces.find(({ branch }) => branch === 'Thìn').stars, ['Liêm Trinh', 'Thiên Phủ']);
   assert.equal(calculatePrincipalChart(lunar, null), null);
   assert.equal(calculatePrincipalChart({ ...lunar, leap: true }, hour), null);
+});
+
+test('Tam Tai follows the four birth-branch groups and three yearly positions', () => {
+  for (const [birthYear, startYear] of [[1996, 2022], [1997, 2031], [1998, 2028], [1999, 2025]]) {
+    assert.equal(calculateFolkYear(birthYear, startYear - 1).tamTai, null);
+    assert.deepEqual([0, 1, 2].map((offset) => calculateFolkYear(birthYear, startYear + offset).tamTai), [1, 2, 3]);
+    assert.equal(calculateFolkYear(birthYear, startYear + 3).tamTai, null);
+  }
+});
+
+test('Kim Lâu and Hoang Ốc use age mụ in the selected lunar year', () => {
+  const age37 = calculateFolkYear(1990, 2026);
+  assert.equal(age37.age, 37);
+  assert.equal(age37.kimLau, 'Kim Lâu Thân');
+  assert.equal(age37.hoangOc, 'Tứ Tấn Tài');
+  assert.equal(age37.hoangOcCaution, false);
+  assert.deepEqual(age37.lunarNewYear, { day: 17, month: 2, year: 2026 });
+  assert.equal(calculateFolkYear(1994, 2026).hoangOc, 'Lục Hoang Ốc');
+  assert.equal(calculateFolkYear(2018, 2026).hoangOc, null);
+  assert.equal(calculateFolkYear(2027, 2026), null);
 });

@@ -176,3 +176,30 @@ export function calculatePrincipalChart(lunar, hour) {
     }),
   };
 }
+
+const TAM_TAI_START = [2, 11, 8, 5]; // Indexed by the birth branch modulo four.
+const KIM_LAU = { 1: 'Kim Lâu Thân', 3: 'Kim Lâu Thê', 6: 'Kim Lâu Tử', 8: 'Kim Lâu Lục Súc' };
+const HOANG_OC = ['Nhất Cát', 'Nhì Nghi', 'Tam Địa Sát', 'Tứ Tấn Tài', 'Ngũ Thọ Tử', 'Lục Hoang Ốc'];
+
+export function calculateFolkYear(birthLunarYear, year) {
+  if (!supportedYear(year) || !Number.isInteger(birthLunarYear) || year < birthLunarYear) return null;
+  const age = year - birthLunarYear + 1;
+  const birthBranch = wrap12(birthLunarYear - 4);
+  const yearBranch = wrap12(year - 4);
+  const start = TAM_TAI_START[birthBranch % 4];
+  const tamTaiPosition = wrap12(yearBranch - start) + 1;
+  const kimLauRemainder = age % 9;
+  // Common house-building rule starts at age 10; the tens count cycles after 60.
+  const hoangOcIndex = age >= 10 ? (Math.floor(age / 10) + age % 10 - 1) % 6 : null;
+  return {
+    age,
+    canChi: canChiYear(year),
+    lunarNewYear: lunarToSolar(1, 1, year),
+    tamTai: tamTaiPosition <= 3 ? tamTaiPosition : null,
+    tamTaiYears: [0, 1, 2].map((offset) => CHI[wrap12(start + offset)]),
+    kimLau: KIM_LAU[kimLauRemainder] ?? null,
+    kimLauRemainder,
+    hoangOc: hoangOcIndex === null ? null : HOANG_OC[hoangOcIndex],
+    hoangOcCaution: [2, 4, 5].includes(hoangOcIndex),
+  };
+}
