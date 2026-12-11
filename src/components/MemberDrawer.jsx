@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Baby, BookOpen, Calendar, Camera, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Trash2, UserPlus, Users, X,
+  Baby, BookOpen, Calendar, Camera, Crosshair, Flower2, GitBranch, GitCompare, HeartHandshake, Home, MapPin, Pencil, Printer, Sparkles, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { upcomingMemorials } from '@shared/lunar.js';
 import { useApp } from '../context.js';
 import MemberAvatarModal from './MemberAvatarModal.jsx';
+import BirthAstrologyModal from './BirthAstrologyModal.jsx';
+import { calculateBirthAstrology, memberBirthInput } from '../lib/birthAstrology.js';
 import LoadingSpinner from './LoadingSpinner.jsx';
 import { Badge, Button } from './ui.jsx';
 import { GENDER_LABEL, MARRIAGE_STATUS, fmtDateOrYear, fmtLunar, fmtSolar, lifeSpan, wifeRankLabel } from '../lib/format.js';
@@ -76,6 +78,7 @@ function ActionButton({ icon: Icon, label, onClick, tone = 'default' }) {
 export default function MemberDrawer({ drawerRef, memberId, user, onClose, onNavigate, onShowOnTree, onAction, onKinship }) {
   const { index, branches, can, openBranchForm, openExport, reloadTree, memberDetails } = useApp();
   const [avatarMemberId, setAvatarMemberId] = useState(null);
+  const [astrologyMemberId, setAstrologyMemberId] = useState(null);
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const current = result?.memberId === memberId && result.cache === memberDetails ? result : null;
@@ -93,6 +96,8 @@ export default function MemberDrawer({ drawerRef, memberId, user, onClose, onNav
       active = false;
     };
   }, [memberId, memberDetails, attempt]);
+
+  const birthAstrology = useMemo(() => (m ? calculateBirthAstrology(memberBirthInput(m)) : null), [m]);
 
   const nextMemorial = useMemo(() => (m && !m.isAlive ? upcomingMemorials([m], { days: 400 })[0] : null), [m]);
 
@@ -226,6 +231,23 @@ export default function MemberDrawer({ drawerRef, memberId, user, onClose, onNav
               )}
             </Section>
 
+            <Section icon={<Sparkles size={13} />} title="Tuổi & Can Chi">
+              <div className="rounded-xl border border-gold-300/60 bg-gold-100/40 p-3">
+                {birthAstrology && !birthAstrology.error ? (
+                  <>
+                    <Row label="Năm sinh âm lịch">{birthAstrology.lunar.year}</Row>
+                    <Row label="Can Chi">{birthAstrology.canChi}</Row>
+                    <Row label="Con giáp">{birthAstrology.zodiac}</Row>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted">Cần ngày sinh đầy đủ để xác định Can Chi theo năm âm lịch.</p>
+                )}
+                <Button className="mt-3 min-h-11" variant="gold" onClick={() => setAstrologyMemberId(m.id)}>
+                  <Sparkles size={15} aria-hidden="true" /> Xem tử vi
+                </Button>
+              </div>
+            </Section>
+
             {!m.isAlive && m.deathLunarDay && (
               <div className="mb-5 rounded-2xl border border-gold-300/70 bg-gold-100 p-4 shadow-sm">
                 <div className="flex items-center gap-2 font-serif text-[15px] font-bold text-accent-800">
@@ -351,6 +373,9 @@ export default function MemberDrawer({ drawerRef, memberId, user, onClose, onNav
           </div>
         </>}
       </div>
+      {m && astrologyMemberId === m.id && (
+        <BirthAstrologyModal key={m.id} member={m} onClose={() => setAstrologyMemberId(null)} />
+      )}
       {m && avatarMemberId === m.id && canWrite && (
         <MemberAvatarModal
           member={m}

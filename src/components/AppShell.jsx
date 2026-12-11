@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Bell, ChevronDown, ChevronLeft, DatabaseBackup, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck,
+  Bell, ChevronDown, ChevronLeft, DatabaseBackup, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck, Sparkles,
   Users, X,
 } from 'lucide-react';
 import { ROLE_LABEL, useApp } from '../context.js';
@@ -19,6 +19,7 @@ export const NAV = [
   { path: '/branches', tone: 'jade', label: 'Chi / Nhánh', icon: GitBranch },
   { path: '/memorials', tone: 'rose', label: 'Ngày giỗ', short: 'Ngày giỗ', icon: Flower2 },
   { path: '/kinship', tone: 'plum', label: 'Tính xưng hô', icon: GitCompare },
+  { path: '/tu-vi', tone: 'jade', label: 'Xem tử vi', icon: Sparkles },
   { action: 'export', label: 'Xuất bản in', icon: Printer },
   { path: '/suggestions', tone: 'blue', label: 'Đề xuất chỉnh sửa', icon: Inbox, badgeKey: 'pending' },
   { divider: true, perm: 'backup:download', label: 'Quản trị' },

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { X } from 'lucide-react';
 
 export function PageHeading({ icon: Icon, title, description, children, className = '' }) {
@@ -18,7 +18,8 @@ export function PageHeading({ icon: Icon, title, description, children, classNam
   );
 }
 
-export function Modal({ title, icon, onClose, children, footer, width = 'max-w-lg' }) {
+export function Modal({ title, icon, onClose, children, footer, width = 'max-w-lg', fullScreenOnMobile = false }) {
+  const titleId = useId();
   useEffect(() => {
     const h = (e) => e.key === 'Escape' && onClose?.();
     window.addEventListener('keydown', h);
@@ -27,12 +28,15 @@ export function Modal({ title, icon, onClose, children, footer, width = 'max-w-l
   return (
     <div className="backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-[#2b2118]/45 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
-        className={`pop-in flex max-h-[94dvh] w-full ${width} flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`pop-in flex w-full ${width} flex-col overflow-hidden border border-line bg-surface shadow-[var(--shadow-float)] sm:max-h-[92dvh] sm:rounded-2xl ${fullScreenOnMobile ? 'max-sm:h-dvh' : 'max-h-[94dvh] rounded-t-3xl'}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-paper-dark bg-paper px-4 py-3.5 sm:px-6 sm:py-4">
           {icon && <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lacquer-700 text-gold-200">{icon}</span>}
-          <h2 className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-accent-800 sm:text-lg">{title}</h2>
+          <h2 id={titleId} className="min-w-0 flex-1 truncate font-serif text-base font-semibold text-accent-800 sm:text-lg">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 text-neutral-ink-400 transition hover:bg-paper-dark hover:text-ink" aria-label="Đóng">
             <X size={18} />
           </button>
