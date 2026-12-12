@@ -276,48 +276,6 @@ function FolkYearOutlook({ birthLunarYear }) {
       ) : (
         <p className="mt-3 text-sm text-muted">Nhập năm từ {Math.max(FIRST_BIRTH_YEAR, birthLunarYear)} đến {LAST_BIRTH_YEAR}.</p>
       )}
-      <details className="mt-4 rounded-xl border border-line bg-paper">
-        <summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold">
-          Bùa Lỗ Ban trong dân gian
-        </summary>
-        <div className="space-y-2 px-3 pb-3 text-sm leading-relaxed text-muted">
-          <p>Dưới đây là hai dạng được nhắc trong tư liệu về tục dựng nhà. Các ghi chép này chưa đủ để xác định tổng số loại bùa Lỗ Ban.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <article className="rounded-xl border border-line bg-surface p-3">
-              <h4 className="font-bold text-ink">Lá phù treo ở mái nhà</h4>
-              <figure className="mt-2 rounded-lg bg-paper p-3">
-                <div role="img" aria-label="Minh họa một lá phù thuôn dài treo dưới xà" className="mx-auto flex h-28 w-32 flex-col items-center">
-                  <span className="h-2 w-full rounded-sm bg-amber-900" />
-                  <span className="h-3 w-px bg-amber-700" />
-                  <span className="h-20 w-10 border-2 border-amber-800 bg-amber-200" />
-                </div>
-                <figcaption className="mt-2 text-center text-xs">Minh họa vị trí treo và dáng lá phù</figcaption>
-              </figure>
-              <dl className="mt-2 space-y-2">
-                <div><dt className="font-semibold text-ink">Hình dáng</dt><dd>Lá phù treo ở phần mái. Tư liệu chỉ mô tả vị trí treo, chưa xác định được mẫu nét vẽ hay màu giấy.</dd></div>
-                <div><dt className="font-semibold text-ink">Mục đích theo tập tục</dt><dd>Cầu bình an cho ngôi nhà, gắn với tục dựng mái ở miền Trung.</dd></div>
-              </dl>
-            </article>
-            <article className="rounded-xl border border-line bg-surface p-3">
-              <h4 className="font-bold text-ink">Hình nhân «tát ra»</h4>
-              <figure className="mt-2 rounded-lg bg-paper p-3">
-                <div role="img" aria-label="Minh họa hai hình người ở cửa, mỗi hình đưa một tay ra ngoài" className="mx-auto flex h-28 w-32 items-end justify-around border-x-4 border-t-4 border-amber-900">
-                  {['-scale-x-100', 'scale-x-100'].map((direction) => (
-                    <div key={direction} className={`relative mb-2 h-16 w-10 bg-amber-600 ${direction}`}
-                      style={{ clipPath: 'polygon(34% 0, 66% 0, 73% 20%, 63% 27%, 72% 36%, 100% 21%, 100% 38%, 70% 54%, 68% 72%, 81% 100%, 59% 100%, 50% 79%, 40% 100%, 18% 100%, 31% 72%, 29% 47%, 12% 67%, 0 60%, 23% 32%, 36% 27%, 27% 20%)' }} />
-                  ))}
-                </div>
-                <figcaption className="mt-2 text-center text-xs">Minh họa hai hình nhân ở cửa</figcaption>
-              </figure>
-              <dl className="mt-2 space-y-2">
-                <div><dt className="font-semibold text-ink">Hình dáng</dt><dd>Giai thoại tả hai hình người ở cửa, với động tác như đang gạt ra ngoài. Chất liệu và kích cỡ không được nêu rõ.</dd></div>
-                <div><dt className="font-semibold text-ink">Mục đích trong giai thoại</dt><dd>Tượng trưng cho việc đẩy của cải ra khỏi nhà. Chuyện gắn với mâu thuẫn giữa thợ mộc và chủ nhà.</dd></div>
-              </dl>
-            </article>
-          </div>
-          <p>Các mục đích trên phản ánh tín ngưỡng và giai thoại dân gian. Chỉ dựa vào hình dáng thì không thể xác định một vật là bùa.</p>
-        </div>
-      </details>
     </section>
   );
 }
