@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Bell, ChevronDown, ChevronLeft, DatabaseBackup, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck,
+  Monitor, Bell, ChevronDown, ChevronLeft, DatabaseBackup, Flower2, GitBranch, GitCompare, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Network, Printer, Search, ShieldCheck,
   Users, X,
 } from 'lucide-react';
 import { ROLE_LABEL, useApp } from '../context.js';
@@ -10,6 +10,7 @@ import Seal from './Seal.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import SearchBox from './SearchBox.jsx';
 import MemorialPanel from './MemorialPanel.jsx';
+import AppearanceModal from './AppearanceModal.jsx';
 import ChangePasswordModal from './ChangePasswordModal.jsx';
 
 export const NAV = [
@@ -42,6 +43,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
   const [mobileSearch, setMobileSearch] = useState(false);
   const [showMemorials, setShowMemorials] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
+  const [appearance, setAppearance] = useState(false);
   const [changePw, setChangePw] = useState(false);
   const menuRef = useRef(null);
   const bellRef = useRef(null);
@@ -201,6 +203,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
                   </div>
                 </div>
                 <div className="my-1 h-px bg-line" />
+                <MenuItem icon={Monitor} label="Giao diện" onClick={() => { setUserMenu(false); setAppearance(true); }} />
                 <MenuItem
                   icon={KeyRound}
                   label="Đổi mật khẩu"
@@ -333,6 +336,7 @@ export default function AppShell({ route, pendingCount, onLogout, children }) {
         </div>
       </nav>
 
+      {appearance && <AppearanceModal onClose={() => setAppearance(false)} />}
       {changePw && <ChangePasswordModal onClose={() => setChangePw(false)} onLogout={onLogout} />}
     </div>
   );

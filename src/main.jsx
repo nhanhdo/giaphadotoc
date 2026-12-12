@@ -4,6 +4,11 @@ import App from './App.jsx';
 import { migrateLegacyRoute } from './lib/router.js';
 import './index.css';
 
+try {
+  const size = localStorage.getItem('giapha.textSize');
+  document.documentElement.style.fontSize = ({ large: '18px', largest: '20px' })[size] || '16px';
+} catch {}
+
 migrateLegacyRoute();
 
 createRoot(document.getElementById('root')).render(

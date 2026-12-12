@@ -14,6 +14,12 @@ export default function ThemeToggle({ className = 'relative' }) {
   const [mode, setMode] = useState(() => document.documentElement.dataset.themePreference || 'system');
 
   useEffect(() => {
+    const sync = () => setMode(document.documentElement.dataset.themePreference || 'system');
+    window.addEventListener('giapha:theme', sync);
+    return () => window.removeEventListener('giapha:theme', sync);
+  }, []);
+
+  useEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)');
     const update = () => {
       const hour = mode === 'auto' ? Number(vietnamHour.formatToParts(new Date()).find((part) => part.type === 'hour').value) : 0;
@@ -54,6 +60,7 @@ export default function ThemeToggle({ className = 'relative' }) {
       // Keep the preference in the current tab even when storage is unavailable.
     }
     setMode(next);
+    window.dispatchEvent(new Event('giapha:theme'));
   };
 
   const { icon: Icon, label } = modes[mode];
