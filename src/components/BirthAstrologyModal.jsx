@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';
 import { Button, Field, Modal, inputCls } from './ui.jsx';
 import {
-  birthHourBranch, calculateBirthAstrology, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
+  birthHourBranch, calculateBirthAstrology, calculateChartPeriods, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, FIRST_BIRTH_YEAR, LAST_BIRTH_YEAR, formatBirthDate, memberBirthInput,
 } from '../lib/birthAstrology.js';
 import { solarToLunar, todayVN } from '../shared/lunar.js';
 
@@ -153,12 +153,22 @@ export function BirthAstrologyForm({ member, formId }) {
             <p className="text-sm leading-relaxed">Con giáp <strong>{result.zodiac}</strong> gợi đến {result.symbol}. Nạp âm <strong>{result.napAm}</strong> thuộc hành <strong>{result.element}</strong>, có hình tượng là {result.napAmMeaning}.</p>
             <p className="mt-2 text-sm text-muted">Hai năm Can Chi liên tiếp dùng chung một nạp âm trong vòng 60 năm.</p>
           </div>
-          <FolkYearOutlook birthLunarYear={result.lunar.year} />
+          <FolkYearOutlook birthLunarYear={result.lunar.year} chart={result.chart} />
           {result.chart ? <PrincipalChart chart={result.chart} wide={!formId} /> : (
             <p className="rounded-xl bg-paper px-3 py-2 text-sm text-muted">
               {!result.hour ? 'Cần giờ sinh để lập lá số 12 cung.' : 'Chưa lập lá số cho tháng sinh nhuận vì các cách an cung theo tháng nhuận cần được đối chiếu thêm.'}
             </p>
           )}
+          <details className="rounded-xl border border-line bg-paper p-3 text-sm">
+            <summary className="cursor-pointer font-semibold">Nguồn và quy ước tính</summary>
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-muted [&_a]:underline">
+              <li>Âm lịch Việt Nam (UTC+7) · <a href="https://www.informatik.uni-leipzig.de/~duc/amlich/" target="_blank" rel="noreferrer">Thuật toán của Hồ Ngọc Đức</a></li>
+              <li>Can Chi và nạp âm · <a href="https://tuvidausotoanthu.vn/toan-thu/hoc/luc-thap-hoa-giap" target="_blank" rel="noreferrer">Bảng Lục thập hoa giáp</a></li>
+              <li>Mệnh, Thân, Cục và 14 chính tinh · đối chiếu với <a href="https://github.com/doanguyen/lasotuvi" target="_blank" rel="noreferrer">lasotuvi</a></li>
+              <li>Đại hạn · khởi ở cung Mệnh theo số Cục, mỗi cung 10 tuổi mụ. Tiểu hạn · khởi theo nhóm chi năm sinh, mỗi cung một tuổi mụ. <a href="https://www.vietnamvanhien.org/TuViAoBiBienChungHoc.pdf#page=151" target="_blank" rel="noreferrer">Tử Vi Áo Bí Biện Chứng Học</a></li>
+              <li>Tam Tai, Kim Lâu và Hoang Ốc · <a href="https://huyenco.vn/kien-thuc/xem-ngay/tuoi-kim-lau-tam-tai-hoang-oc" target="_blank" rel="noreferrer">Cách tính theo tập tục</a></li>
+            </ul>
+          </details>
           <p className="text-xs text-muted">Nội dung mang tính tham khảo theo quan niệm dân gian.</p>
         </section>
       )}
@@ -205,12 +215,14 @@ function PrincipalChart({ chart, wide }) {
   );
 }
 
-function FolkYearOutlook({ birthLunarYear }) {
+function FolkYearOutlook({ birthLunarYear, chart }) {
+  const [gender, setGender] = useState('');
   const [year, setYear] = useState(() => {
     const today = todayVN();
     return String(Math.max(birthLunarYear, solarToLunar(today.day, today.month, today.year).year));
   });
   const outlook = year.length === 4 ? calculateFolkYear(birthLunarYear, Number(year)) : null;
+  const periods = outlook && calculateChartPeriods(chart, birthLunarYear, outlook.age, gender);
   const entries = outlook && [
     {
       name: 'Tam Tai',
@@ -271,6 +283,30 @@ function FolkYearOutlook({ birthLunarYear }) {
               </div>
             ))}
           </div>
+          {chart && (
+            <div className="mt-4 rounded-xl border border-line bg-paper p-3">
+              <h4 className="font-bold text-ink">Đại hạn và tiểu hạn theo lá số</h4>
+              <p className="my-2 text-sm text-muted">Giới tính dùng để xác định chiều an hạn và chỉ áp dụng cho lần xem này.</p>
+              <Field label="Giới tính dùng để an hạn" className="max-w-xs">
+                <select className={inputCls} value={gender} onChange={(event) => setGender(event.target.value)}>
+                  <option value="">Chưa chọn</option>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                </select>
+              </Field>
+              {periods && (
+                <div className="mt-3">
+                  <ResultFacts facts={[
+                    ['Đại hạn · giai đoạn 10 năm', periods.major
+                      ? `${periods.major.from}–${periods.major.to} tuổi mụ · ${periods.major.palace.name} (${periods.major.palace.branch})`
+                      : 'Ngoài các giai đoạn được an trên lá số'],
+                    ['Tiểu hạn · năm đang xem', `${periods.minor.name} (${periods.minor.branch})`],
+                  ]} />
+                  <p className="mt-2 text-xs text-muted">Các cung trên là vị trí theo quy tắc an hạn.</p>
+                </div>
+              )}
+            </div>
+          )}
           <p className="mt-3 text-xs text-muted">Kiêng kỵ tùy theo tập tục của từng gia đình. Khi quyết định việc lớn, hãy cân nhắc điều kiện thực tế.</p>
         </>
       ) : (

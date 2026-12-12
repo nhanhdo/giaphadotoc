@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { birthHourBranch, calculateBirthAstrology, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
+import { birthHourBranch, calculateBirthAstrology, calculateChartPeriods, calculateFolkYear, calculatePrincipalChart, canChooseLeapMonth, memberBirthInput } from '../src/lib/birthAstrology.js';
 
 test('Can Chi uses the Vietnamese lunar year on both sides of Tết', () => {
   const before = calculateBirthAstrology({ calendar: 'solar', day: 9, month: 2, year: 2024 });
@@ -63,6 +63,26 @@ test('twelve palaces and fourteen major stars match a lasotuvi reference chart',
   assert.deepEqual(chart.palaces.find(({ branch }) => branch === 'Thìn').stars, ['Liêm Trinh', 'Thiên Phủ']);
   assert.equal(calculatePrincipalChart(lunar, null), null);
   assert.equal(calculatePrincipalChart({ ...lunar, leap: true }, hour), null);
+});
+
+test('major periods start at the cục age and reverse direction by sex and year polarity', () => {
+  const chart = calculatePrincipalChart({ day: 9, month: 8, year: 1984 }, birthHourBranch('20:00'));
+  assert.equal(calculateChartPeriods(chart, 1984, 5, 'male').major, null);
+  assert.equal(calculateChartPeriods(chart, 1984, 15, 'male').major.palace.branch, 'Hợi');
+  for (const [year, gender, branch] of [[1984, 'male', 'Tý'], [1984, 'female', 'Tuất'], [1985, 'male', 'Tuất'], [1985, 'female', 'Tý']]) {
+    const { major } = calculateChartPeriods(chart, year, 16, gender);
+    assert.deepEqual([major.from, major.to, major.palace.branch], [16, 25, branch]);
+  }
+});
+
+test('minor periods start by birth branch group with opposite yearly directions', () => {
+  const chart = calculatePrincipalChart({ day: 9, month: 8, year: 1984 }, birthHourBranch('20:00'));
+  for (const [year, start, male, female] of [[1984, 'Tuất', 'Hợi', 'Dậu'], [1985, 'Mùi', 'Thân', 'Ngọ'], [1986, 'Thìn', 'Tỵ', 'Mão'], [1987, 'Sửu', 'Dần', 'Tý']]) {
+    assert.equal(calculateChartPeriods(chart, year, 1, 'male').minor.branch, start);
+    assert.equal(calculateChartPeriods(chart, year, 2, 'male').minor.branch, male);
+    assert.equal(calculateChartPeriods(chart, year, 2, 'female').minor.branch, female);
+  }
+  assert.equal(calculateChartPeriods(chart, 1984, 1, ''), null);
 });
 
 test('Tam Tai follows the four birth-branch groups and three yearly positions', () => {

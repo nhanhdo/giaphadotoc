@@ -169,11 +169,34 @@ export function calculatePrincipalChart(lunar, hour) {
   for (const [offset, name] of THIEN_PHU_STARS) starsAt[wrap12(thienPhu + offset)].push(name);
 
   return {
-    menh: CHI[menh], than: CHI[than], cuc: cucName,
+    menh: CHI[menh], than: CHI[than], cuc: cucName, cucNumber: cuc,
     palaces: PALACES.map(([name, meaning], offset) => {
       const position = wrap12(menh + offset);
       return { name, meaning, branch: CHI[position], hasThan: position === than, stars: starsAt[position] };
     }),
+  };
+}
+
+const MINOR_PERIOD_START = [10, 7, 4, 1]; // Indexed by birth branch modulo four.
+
+export function calculateChartPeriods(chart, birthLunarYear, age, gender) {
+  if (!chart || !Number.isInteger(age) || age < 1 || !['male', 'female'].includes(gender)) return null;
+  const male = gender === 'male';
+  const yangYear = birthLunarYear % 2 === 0;
+  const majorDirection = male === yangYear ? 1 : -1;
+  const minorDirection = male ? 1 : -1;
+  const minorStart = MINOR_PERIOD_START[wrap12(birthLunarYear - 4) % 4];
+  const minorBranch = CHI[wrap12(minorStart + (age - 1) * minorDirection)];
+  const majorStep = Math.floor((age - chart.cucNumber) / 10);
+  const majorStart = chart.cucNumber + majorStep * 10;
+
+  return {
+    major: majorStep >= 0 && majorStep < 12 ? {
+      from: majorStart,
+      to: majorStart + 9,
+      palace: chart.palaces[wrap12(majorStep * majorDirection)],
+    } : null,
+    minor: chart.palaces.find((palace) => palace.branch === minorBranch),
   };
 }
 
