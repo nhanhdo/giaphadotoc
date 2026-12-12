@@ -1089,3 +1089,33 @@ input::-ms-clear {
 .tree-svg .spouse-jump:is(:hover, :focus-visible) circle {
   stroke-width: 3px;
 }
+
+/* Personal accent shades follow the selected appearance mode. */
+:root[data-accent] {
+  --color-accent-5: color-mix(in srgb, var(--chosen-accent), black 12%);
+  --color-accent-6: color-mix(in srgb, var(--chosen-accent), black 20%);
+  --color-accent-7: color-mix(in srgb, var(--chosen-accent), black 28%);
+  --color-accent-8: color-mix(in srgb, var(--chosen-accent), black 36%);
+  --color-accent-9: color-mix(in srgb, var(--chosen-accent), black 45%);
+  --color-lacquer-50: color-mix(in srgb, var(--chosen-accent), white 94%);
+  --color-lacquer-100: color-mix(in srgb, var(--chosen-accent), white 88%);
+  --color-lacquer-200: color-mix(in srgb, var(--chosen-accent), white 75%);
+  --color-lacquer-300: color-mix(in srgb, var(--chosen-accent), white 60%);
+  --color-lacquer-400: color-mix(in srgb, var(--chosen-accent), white 30%);
+  --color-lacquer-500: color-mix(in srgb, var(--chosen-accent), black 30%);
+  --color-lacquer-600: color-mix(in srgb, var(--chosen-accent), black 40%);
+  --color-lacquer-700: color-mix(in srgb, var(--chosen-accent), black 45%);
+  --color-lacquer-800: color-mix(in srgb, var(--chosen-accent), black 55%);
+  --color-lacquer-900: color-mix(in srgb, var(--chosen-accent), black 65%);
+}
+:root[data-theme='dark'][data-accent] {
+  --color-accent-5: color-mix(in srgb, var(--chosen-accent), white 55%);
+  --color-accent-6: color-mix(in srgb, var(--chosen-accent), white 65%);
+  --color-accent-7: color-mix(in srgb, var(--chosen-accent), white 70%);
+  --color-accent-8: color-mix(in srgb, var(--chosen-accent), white 80%);
+  --color-accent-9: color-mix(in srgb, var(--chosen-accent), white 90%);
+  --color-lacquer-50: color-mix(in srgb, var(--chosen-accent), var(--color-surface) 85%);
+  --color-lacquer-100: color-mix(in srgb, var(--chosen-accent), var(--color-surface) 70%);
+  --color-lacquer-200: color-mix(in srgb, var(--chosen-accent), var(--color-surface) 50%);
+  --color-lacquer-900: var(--color-accent-9);
+}
